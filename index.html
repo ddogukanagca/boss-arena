@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss arenası: 3D deneme</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--zemin:#1C1E26;--kart:#252833;--yazi:#E6E7EE;--soluk:#A9ADBD;--cizgi:#3A3E4D;--lavanta:#9D93D9}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#07060c;color:var(--yazi);font-family:Lexend,system-ui,sans-serif}
+#ekran{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--lavanta);outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000a}
+#bossBar{position:absolute;left:50%;top:26px;width:min(620px,70vw);transform:translateX(-50%);text-align:center}
+#bossAd{font-size:18px;font-weight:600;margin-bottom:6px}.cubuk{height:10px;background:#0a0714cc;border-radius:3px;overflow:hidden}.cubuk b{display:block;height:100%;background:#d8394a;transform-origin:left;transition:transform .18s}
+.cubuk.ince{height:4px;margin:4px auto 0;width:60%}.cubuk.ince b{background:#ffc04a;transform-origin:center}
+#bossBar .cubuk{position:relative}#bossBar .cubuk i{display:none;position:absolute;top:0;bottom:0;width:2px;background:#E6E7EE}#bossBar.fazli .cubuk i{display:block;left:66%}#bossBar.fazli .cubuk i+i{left:33%}#alt{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.uye{font-size:13px;width:150px;margin-top:6px;color:#d6d8e4}.uye i{display:block;height:5px;background:#0a0714cc;border-radius:2px;overflow:hidden;margin-top:2px}.uye b{display:block;height:100%;transform-origin:left;transition:transform .15s}.uye.yatik{opacity:.45}.uye.ben{width:250px;font-size:16px;font-weight:600}.uye.ben i{height:11px}
+#takim{display:flex;flex-direction:column-reverse}
+#yetenek{display:flex;gap:10px}.yet{width:168px;padding:8px 10px;background:#12101ccc;border-radius:8px;position:relative;overflow:hidden;font-size:13px;line-height:1.25}.yet::before{content:"";position:absolute;inset:0;background:#9D93D944;transform-origin:left;transform:scaleX(var(--dolu,1))}.yet>*{position:relative}.yet kbd{font:600 12px Lexend;color:#c9c2f2}.yet small{display:block;font-size:14px;font-weight:600}.yet span{display:block;font-size:12px;color:#d6d8e4}#kombo{display:flex;gap:5px;margin-top:8px}#kombo i{flex:1;height:5px;border-radius:2px;background:#ffffff2e}#kombo i.dolu{background:#ffd95a}.yet em{position:absolute;right:8px;top:6px;font-style:normal;font-weight:700}.yet:not(.hazir) small{opacity:.6}
+#duyuru{position:absolute;left:50%;top:24%;transform:translate(-50%,8px);text-align:center;opacity:0;transition:opacity .3s,transform .3s;width:90vw}#duyuru.acik{opacity:1;transform:translate(-50%,0)}#duyuru strong{display:block;font-size:clamp(26px,4.4vw,46px);font-weight:700;color:var(--renk);line-height:1.15}#duyuru span{font-size:16px}
+body[data-durum=oyun][data-bakis="1"]{cursor:none}#isabet{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .12s;--c:#fff;--u:12px}#isabet.acik{opacity:1;transition:none}#isabet.yetenek{--c:#ffd95a;--u:18px}#isabet i{position:absolute;width:var(--u);height:3px;margin:-1.5px calc(var(--u)/-2);background:var(--c);box-shadow:0 0 0 1.5px #000c}#isabet i:nth-child(1){transform:rotate(45deg) translateX(var(--u))}#isabet i:nth-child(2){transform:rotate(135deg) translateX(var(--u))}#isabet i:nth-child(3){transform:rotate(225deg) translateX(var(--u))}#isabet i:nth-child(4){transform:rotate(315deg) translateX(var(--u))}#toplam{position:absolute;left:calc(50% + 56px);top:calc(50% - 26px);font-size:40px;font-weight:700;text-shadow:0 0 4px #000,0 2px 3px #000}#yuk{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:conic-gradient(#E6E7EE calc(var(--q)*360deg),#E6E7EE33 0);-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 84%);mask:radial-gradient(closest-side,#0000 82%,#000 84%)}#yuk.dolu{background:#8EC5B2}#yuk.tam{background:#ffd95a;transform:scale(1.15)}#ipucu{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);font-size:17px}
+#nisan{position:absolute;left:50%;top:50%;width:0;height:0;--r:#fff}#nisan.boss{--r:var(--renk)}#nisan b{position:absolute;width:5px;height:5px;left:-2.5px;top:-2.5px;border-radius:3px;background:var(--r);box-shadow:0 0 0 1.5px #000c}#nisan i{position:absolute;width:10px;height:3px;margin:-1.5px -5px;background:var(--r);box-shadow:0 0 0 1.5px #000c;transition:transform .1s}#nisan i:nth-child(1){transform:translateX(-15px)}#nisan i:nth-child(2){transform:translateX(15px)}#nisan i:nth-child(3){transform:translateY(-15px) rotate(90deg)}#nisan i:nth-child(4){transform:translateY(15px) rotate(90deg)}#nisan.boss i:nth-child(1){transform:translateX(-9px)}#nisan.boss i:nth-child(2){transform:translateX(9px)}#nisan.boss i:nth-child(3){transform:translateY(-9px) rotate(90deg)}#nisan.boss i:nth-child(4){transform:translateY(9px) rotate(90deg)}
+#vazgec{position:absolute;left:50%;top:calc(50% + 34px);transform:translateX(-50%);font-size:14px;white-space:nowrap}.yet.bos{animation:bos .25s}@keyframes bos{30%{transform:translateX(-4px);background:#5a1620cc}70%{transform:translateX(4px)}}
+#sayilar span{position:absolute;transform:translate(-50%,-50%);font-weight:700;text-shadow:0 0 3px #000,0 1px 2px #000}
+#menu{position:fixed;left:0;top:0;bottom:0;width:min(440px,100%);padding:26px 26px 22px;background:#1C1E26f2;overflow:auto;display:flex;flex-direction:column;gap:16px}body[data-durum=oyun] #menu{display:none}
+h1{font-size:24px;margin:0}h2{font-size:15px;margin:0 0 8px;color:var(--soluk);font-weight:600}.izgara{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.sec{text-align:left;background:var(--kart);border:1px solid var(--cizgi);border-radius:7px;padding:8px 11px;font-size:15px}.sec:hover{border-color:var(--soluk)}.sec[aria-pressed=true]{background:var(--lavanta);border-color:var(--lavanta);color:#15161c}
+#acik{font-size:14px;line-height:1.5;margin:8px 0 0;min-height:63px;color:var(--yazi)}#basla{background:#8EC5B2;color:#10201a;border:0;border-radius:8px;font-size:18px;font-weight:600;padding:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}dt{color:#c9c2f2}dd{margin:0}
+#yukleniyor{position:fixed;right:24px;top:20px;font-size:15px}#hata{position:fixed;inset:auto 20px 20px;background:#5a1620;padding:12px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-durum="menu">
+<canvas id="ekran" aria-label="3D boss arenası"></canvas>
+<div id="hud">
+  <div id="sayilar"></div>
+  <div id="bossBar" hidden><div id="bossAd"></div><div class="cubuk"><b id="bossCan"></b><i></i><i></i></div><div class="cubuk ince"><b id="bossDenge"></b></div></div>
+  <div id="duyuru" role="status"><strong></strong><span></span></div><div id="ipucu"></div>
+  <div id="nisan" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><div id="isabet" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="toplam" hidden></div><div id="yuk" hidden aria-hidden="true"></div><div id="vazgec" hidden>Bırak: at · Sağ tık: vazgeç</div>
+  <div id="alt" hidden><div id="takim"></div><div id="yetenek"><div class="yet hazir"><kbd>Sol tık</kbd><small>Düz vuruş</small><div id="kombo" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="yet" id="y_kacis" style="width:84px"><kbd>Boşluk</kbd><small>Kaçış</small></div><div class="yet" id="y_skill"><kbd>E</kbd><small></small><span></span><em></em></div><div class="yet" id="y_ulti"><kbd>Q</kbd><small></small><span></span><em></em></div></div></div>
+</div>
+<div id="menu">
+  <h1>Boss arenası</h1>
+  <section><h2>Rolün</h2><div class="izgara" id="roller"></div><p id="acik"></p></section>
+  <section><h2>Boss ve arena</h2><div class="izgara" id="bosslar"></div></section>
+  <section><h2>Takım arkadaşları (yapay zeka)</h2><div class="izgara" id="botlar" style="grid-template-columns:repeat(4,1fr)"></div></section>
+  <button id="basla">Başla</button>
+  <dl><dt>W A S D</dt><dd>Yürü (Shift ile koş)</dd><dt>Fare</dt><dd>Bak ve nişan al, karakterin de oraya döner</dd><dt>Sol tık</dt><dd>Düz vuruş, art arda basınca 3'lü kombo</dd><dt>Sol tık basılı</dt><dd>Güç toplar, halka dolunca bırak: 2 kattan çok hasar</dd><dt>E ve Q</dt><dd>Yetenek: kısa bas at, basılı tut yerini gör, bırakınca atılır</dd><dt>Sağ tık</dt><dd>Basılı tuttuğun yetenekten vazgeç</dd><dt>Boşluk</dt><dd>Kaç, o an hasar almazsın; ilk üç rolde kendine özel</dd><dt>Tab</dt><dd>İstersen boss'a kilitlen, yeniden basınca bırak</dd><dt>Esc, sonra M</dt><dd>Menüye dön</dd></dl>
+</div>
+<div id="yukleniyor">Yükleniyor</div><div id="hata" hidden></div>
+<script src="veri/palet.js"></script><script src="ayar.js"></script><script src="hesap.js"></script><script src="dunya.js"></script><script src="motor.js"></script><script src="oyun.js"></script>
+<script>
+const bul = (i) => document.getElementById(i), hataGoster = (e) => { bul("hata").hidden = false; bul("hata").textContent = "Bir sorun çıktı: " + (e.message || e); };
+function dizi(yer, L, secili, sec) { bul(yer).replaceChildren(...L.map(([id, ad]) => { const b = document.createElement("button"); b.className = "sec"; b.textContent = ad; b.setAttribute("aria-pressed", id === secili()); b.onclick = () => { sec(id); for (const k of bul(yer).children) k.setAttribute("aria-pressed", k === b); }; return b; })); }
+const acikla = () => { const k = KADRO.find((r) => r.id === Oyun.secim().rol); const a = AYAR.roller[k.id], s = (t, h) => { const e = document.createElement("span"); e.style.display = "block"; e.textContent = `${t} · ${k[h]}: ${a[h].acik}`; return e; }; bul("acik").replaceChildren(k.acik, s("E", "skill"), s("Q", "ulti"), ...(a.kacisAcik ? [Object.assign(document.createElement("span"), { textContent: "Boşluk · " + a.kacisAcik })] : [])); };
+Oyun.baslat().then(() => { dizi("roller", KADRO.filter((k) => k.tip === "rol").map((k) => [k.id, k.ad]), () => Oyun.secim().rol, (id) => Oyun.kur({ rol: id }, "menu").then(acikla).catch(hataGoster)); dizi("bosslar", KADRO.filter((k) => k.tip === "boss").map((k) => [k.id, k.ad]), () => Oyun.secim().boss, (id) => Oyun.kur({ boss: id }, "menu").catch(hataGoster)); dizi("botlar", [0, 1, 2, 3].map((n) => [n, n ? String(n) : "Yok"]), () => Oyun.secim().bot, (n) => Oyun.kur({ bot: n }, "menu").catch(hataGoster)); acikla(); }).catch(hataGoster);
+bul("basla").onclick = () => { Oyun.sesAc(); Oyun.kur({}, "oyun").catch(hataGoster); try { bul("ekran").requestPointerLock()?.catch?.(() => { }); } catch { } };
+</script>
+</body></html>
