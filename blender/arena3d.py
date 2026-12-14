@@ -137,10 +137,10 @@ def katedral(G):
         g.boru([V(0,0,2),V(0,0,7)],.08,E("2a2434"),5); [g.boru([V(-1.2,0,2+1.44*i),V(1.2,0,2+1.44*i)],.06,E("2a2434"),5) for i in range(4)]
     duvar_halka(G,"5d5468",boy=lambda k: 12.6 if k == 0 else 9.6 if k == 8 else (10.2,9,6,10.8,4.2,9.6,10.2,9)[k % 8],pencere=(dar,gul,cam)); kapi_cercevesi(G,"5d5468","8a7c62")
     n = 14; S = [TAU*(k+.5)/n for k in range(n)]; kirik = (3,9)
-    for k, a in enumerate(S): p = kutup(13.6,a); ise(a) > 2.7 or (G.sutun(p[0],p[1],.5,2.6 if k in kirik else 6.4,T,kirik=k in kirik), engel(p,.95))
+    for k, a in enumerate(S): p = kutup(13.6,a); ise(a) > kapida or (G.sutun(p[0],p[1],.5,2.6 if k in kirik else 6.4,T,kirik=k in kirik), engel(p,.95))
     for k in range(n):
         a, b = S[k], S[(k+1) % n]
-        if k in kirik or (k+1) % n in kirik or max(ise(a),ise(b)) > 2.7: continue
+        if k in kirik or (k+1) % n in kirik or max(ise(a),ise(b)) > kapida: continue
         m = (kutup(13.6,a)+kutup(13.6,b))/2; w = np.linalg.norm(kutup(13.6,a)-kutup(13.6,b)); yerlestir(G, lambda g: g.kemer(0,0,w-.3,6.8,1.9,T,.42,.6,8), m, math.degrees(math.atan2(m[1],m[0]))-90)
     for k, (w, z) in enumerate(((6.4,.15),(5.,.45),(3.6,.75))): G.tas((12.6+.5*k,0,z),(3.,w,.3),"6a6078",oyna=.05)
     G.tas((14.0,0,1.6),(1.1,1.7,1.4),"3c3648"); G.tas((14.5,0,3.2),(.4,1.9,3.6),"352f42",daral=.8); [G.boru([V(14.5,s*.85,4.9),V(14.5,s*1.2,5.8),V(14.5,s*.95,6.6)],[.14,.10,.01],E("a88440"),5) for s in (-1,1)]; G.boru([V(14.5,0,5),V(14.5,0,7.2)],[.16,.01],E("a88440"),5); engel((14,0),2.6)
@@ -154,12 +154,13 @@ def katedral(G):
     daglar(G,"4a2230",70,18,18); koridor(G,"5d5468","4c465a"); [mangal(G,x,s*2.7,1.2,.95,90) for x in (-27,-20.5) for s in (-1,1)]
     return dict(ad="Yanık Katedral", kapi="ahsap", gok=("1c1024","7c2e26"), sis=("4a2028",16,80,.8), gunes=((-.55,.35,.75),"ffb888",1.0), ortam="5a4878", toz="ffa04a")
 def aybahcesi(G):
-    # Bahçe R 22: merkezi kapıdan uzağa kaydırılır (MX), böylece kapı ve koridor yerinde kalır
-    M, R, MX = "66647a", 22., 6.6; SIPER = []; CIC = ("4c4458","6a2438","3a3448")      # solmuş çiçekler
+    # Bahçe R 40: merkezi kapıdan uzağa kaydırılır (MX), böylece kapı ve koridor yerinde kalır. KT: eski R 22'ye göre kaç kat; süslerin sayısı onunla artar, boyları aynı kalır
+    # Ortada taş meydan (PL), çevresinde siper sütunları ve yıkık duvarlar, dışta rampayla çıkılan teraslar (YUKSEK; hesap.js zemin ile aynı veri)
+    M, R, MX = "66647a", 40., 24.6; KT = R/22.; PL = 15.; SIPER = []; YUKSEK = []; CIC = ("4c4458","6a2438","3a3448")      # solmuş çiçekler
     def bahce(G):
-        daire_zemin(G, lambda x, y: "3e3c4e" if abs(math.hypot(x,y)-14.6) < .6 or abs(math.hypot(x,y)-3.4) < .45 else "4a4860" if abs(math.hypot(x,y)-8.8) < .4 else ("5c5a6e" if rastgele(x,y,7) > .16 else "4c3a44"),1.25,.95,oyna=.09,R=R+2.6); halka_kutu(G,R+2.2,76,(.9,1.85,.7),"4a4860",-.15)
-        ac = lambda a: ise(a) > 2.92 or ise(a) < .26; halka_kutu(G,R+2.,132,(.34,.26,.95),M,.5,atla=ac); halka_kutu(G,R+2.,72,(.5,1.88,.2),"747288",1.05,atla=ac)
-        n = 18; S = [TAU*(k+.5)/n for k in range(n)]; kirik = (2,6,11,14); r = R-.2
+        daire_zemin(G, lambda x, y: "34324a" if abs(math.hypot(x,y)-PL) < .7 or abs(math.hypot(x,y)-3.4) < .45 or abs(math.hypot(x,y)-30) < .5 else "4a4860" if abs(math.hypot(x,y)-8.8) < .4 or abs(math.hypot(x,y)-PL-1.5) < .4 else ("646278" if math.hypot(x,y) < PL else "525064") if rastgele(x,y,7) > (.10 if math.hypot(x,y) < PL else .26) else ("4c3a44" if rastgele(x,y,8) > .4 else "2e3a36"),1.35,1.02,oyna=.09,R=R+2.6); halka_kutu(G,R+2.2,int(76*KT),(.9,1.85,.7),"4a4860",-.15)
+        ac = lambda a: ise(a) > math.pi-.22/KT or ise(a) < .26/KT; halka_kutu(G,R+2.,int(132*KT),(.34,.26,.95),M,.5,atla=ac); halka_kutu(G,R+2.,int(72*KT),(.5,1.88,.2),"747288",1.05,atla=ac)
+        n = 32; S = [TAU*(k+.5)/n for k in range(n)]; kirik = (3,9,14,19,24,28); r = R-.2; kapida = math.pi-.44/KT
         for k, a in enumerate(S): p = kutup(r,a); ise(a) > 2.7 or (G.sutun(p[0],p[1],.46,2.8 if k in kirik else 6.4,M,kirik=k in kirik), engel(p,.9))
         for k in range(n):
             a, b = S[k], S[(k+1) % n]
@@ -167,49 +168,95 @@ def aybahcesi(G):
             m = (kutup(r,a)+kutup(r,b))/2; w = np.linalg.norm(kutup(r,a)-kutup(r,b)); yerlestir(G, lambda g: g.kemer(0,0,w-.2,6.8,2.3,M,.36,.5,9), m, math.degrees(math.atan2(m[1],m[0]))-90)
         # altı siper: kırık kalın sütunlar, dibinde yıkıntı ve çiçek
         for k, a in enumerate((.72,-.72,2.36,-2.36,1.55,-1.55)):
-            p = kutup((11.6,13.2)[k > 3],a); h = (4.6,3.6,3.8,4.8,4.2,3.4)[k]; G.sutun(p[0],p[1],.80,h,M,kirik=True,n=12); SIPER.append([round(float(p[0]+MX),2),round(float(p[1]),2),1.15]); engel(p,1.15)
+            p = kutup((15.4,16.6)[k > 3],a); h = (4.6,3.6,3.8,4.8,4.2,3.4)[k]; G.sutun(p[0],p[1],.80,h,M,kirik=True,n=12); SIPER.append([round(float(p[0]+MX),2),round(float(p[1]),2),1.15]); engel(p,1.15)
             G.tas((p[0],p[1],1.5),(1.9,1.9,.22),"747288",oyna=.05); G.tas((p[0],p[1],h*.72),(1.8,1.8,.16),"747288",Rz(20),oyna=.05)
             u = a+(.5 if k % 2 else -.5); q = p+kutup(2.0,u); G.boru([q+kutup(.9,u+1.4,.42),q-kutup(.9,u+1.4,-.42)],.42,E("5a586c"),10,smooth=False)                                # devrilmiş parça (engel değil, üstünden geçilir gibi alçak)
             for j in range(9): e = TAU*rastgele(j,k,3); G.tas(p+kutup(1.35+.5*rastgele(j,k),e,.10),(.34,.28,.22),"504e62",Rz(90*rastgele(j)))
             for j in range(16): e = TAU*rastgele(j,k,5); cicek(G,*(p+kutup(1.3+.7*rastgele(j,k,6),e))[:2],j+k*31,CIC[j % 3],1.1)
             for j in range(3): c = p+kutup(1.32,a+math.pi+.35*(j-1)); G.boru([c,c+V(0,0,.22+.1*j)],.06,E("e8e0d0"),6); G.kure(c+V(0,0,.34+.1*j),.07,E("ffd28a",1.5),n=6,m=4)
             A.lamba(p+kutup(1.6,a+math.pi,.7),"ff7430",44)
-        for k, a in enumerate((.62,-.70,1.05,1.62,-1.50,-2.05,2.15,2.55,-2.55)): p = kutup(R+1.,a); G.agac(V(p[0],p[1],0),V(-math.cos(a)*.3,-math.sin(a)*.3,1),.50,3.5,"3a3642",5,11+k*7,None,.75); engel(p,.9)
-        for k in range(200): a = TAU*rastgele(k,1); ise(a) < 2.84 and ise(a) > .25 and cicek(G,*kutup(R+.9+.8*rastgele(k,2),a)[:2],k,CIC[k % 3],1.15)
+        for k, a in enumerate((.22,.62,-.36,-.78,1.05,1.36,1.75,-1.22,-1.60,-2.05,2.10,2.42,2.72,-2.40,-2.75)): p = kutup(R+1.,a); G.agac(V(p[0],p[1],0),V(-math.cos(a)*.3,-math.sin(a)*.3,1),.50,3.5,"3a3642",5,11+k*7,None,.75); engel(p,.9)
+        for k in range(int(200*KT)): a = TAU*rastgele(k,1); ise(a) < math.pi-.3/KT and ise(a) > .25/KT and cicek(G,*kutup(R+.9+.8*rastgele(k,2),a)[:2],k,CIC[k % 3],1.15)
         def heykel(g):
             m = E("5e5c70"); g.tas((0,0,.5),(1.3,1.2,1.),M); g.loft([(V(0,0,z),V(1,0,0),V(0,1,0),r,r*.8) for z, r in ((1.,.46),(1.8,.26),(2.5,.31),(2.85,.12))],m,8,False); g.kure(V(0,0,3.05),.22,m,smooth=False); [g.ekle([V(0,.1,2.),V(q*.7,.3,3.9),V(q*1.6,.3,3.5),V(q*1.3,.2,2.3),V(q*.6,.1,1.6)],[(0,1,2,3,4)],m,False) for q in (-1,1)]
-        for a in (.30,-.30,2.3,-2.3): yerlestir(G,heykel,kutup(R-1.8,a),math.degrees(a)-90,1.4); engel(kutup(R-1.8,a),1.1)
-        for k in range(10): a = TAU*(k+.5)/10; p = kutup(R-2.7,a); ise(a) < 2.75 and (G.boru([p,p+V(0,0,2.1)],.07,E("5a5e90"),6),G.kure(p+V(0,0,2.4),.24,E("ff9a52",1.3) if k % 2 else E("26242e"),n=8,m=6),k % 2 and A.lamba(p+V(0,0,2.4),"ff8a42",80),engel(p,.3))      # fenerlerin yarısı sönük
+        for a in (.17,-.17,.95,-.95,2.1,-2.1,2.7,-2.7): yerlestir(G,heykel,kutup(R-1.8,a),math.degrees(a)-90,1.5); engel(kutup(R-1.8,a),1.1)
+        for k in range(18): a = TAU*(k+.5)/18; p = kutup(R-2.7,a); ise(a) < math.pi-.2 and (G.boru([p,p+V(0,0,2.1)],.07,E("5a5e90"),6),G.kure(p+V(0,0,2.4),.24,E("ff9a52",1.3) if k % 2 else E("26242e"),n=8,m=6),k % 2 and A.lamba(p+V(0,0,2.4),"ff8a42",80),engel(p,.3))      # fenerlerin yarısı sönük
         G.parla([kutup(95,a,-1.1) for a in np.linspace(0,TAU,40)[:-1]],E("12121c",.3))
-        for k in range(90): x = R+3.6+k*.75; w = (.5+2.4*rastgele(k))*(1+x*.02); y = (rastgele(k,1)-.5)*(5+x*.22); G.parla([V(x,y-w,-1.05),V(x+.14+x*.006,y-w,-1.05),V(x+.14+x*.006,y+w,-1.05),V(x,y+w,-1.05)],E("6a6c84",.7))
+        for k in range(90): x = R+3.6+k*.62; w = (.5+2.4*rastgele(k))*(1+x*.02); y = (rastgele(k,1)-.5)*(5+x*.22); G.parla([V(x,y-w,-1.05),V(x+.14+x*.006,y-w,-1.05),V(x+.14+x*.006,y+w,-1.05),V(x,y+w,-1.05)],E("6a6c84",.7))
         yerlestir(G, lambda g: A.ay(g,0,0,14,0), (84,0,29), -90); yildizlar(G,60,"8a8a9c"); daglar(G,"16151f",78,20,12)
         # mezar taşları, dikenli demirler, zincirde sallanan kafesler, sütun tepesinde kargalar
-        for k in range(26):
-            a = TAU*(k+.5*rastgele(k,21))/26; p = kutup(R-1.3-1.1*rastgele(k,22),a)
-            if ise(a) > 2.6 or ise(a) < .2: continue
+        for k in range(44):
+            a = TAU*(k+.5*rastgele(k,21))/44; p = kutup(R-1.3-1.1*rastgele(k,22),a)
+            if ise(a) > math.pi-.3 or ise(a) < .12: continue
             def mezar(g, k=k):
                 h = .75+.5*rastgele(k,23); e = 9*(rastgele(k,24)-.5); Q = Rx(e)@Ry(8*(rastgele(k,25)-.5)); g.tas((0,0,.08),(.9,.5,.16),"403e50"); g.tas((0,0,h/2),(.62,.18,h),"565468",Q,oyna=.1)
                 if k % 3: g.boru([Q@V(-.31,0,h/2)+V(0,0,h/2),Q@V(-.2,0,h/2)+V(0,0,h/2+.2),Q@V(.2,0,h/2)+V(0,0,h/2+.2),Q@V(.31,0,h/2)+V(0,0,h/2)],.09,E("565468"),5,smooth=False)
                 else: g.tas((0,0,h+.28),(.12,.12,.6),"565468",Q,oyna=0); g.tas((0,0,h+.34),(.44,.12,.12),"565468",Q,oyna=0)
             yerlestir(G, mezar, p, math.degrees(a)-90+30*(rastgele(k,26)-.5)); engel(p,.42)
-        for k in range(120): a = TAU*k/120; ise(a) < 2.86 and ise(a) > .28 and G.boru([kutup(R+2.,a,1.1),kutup(R+2.,a,1.75+.25*(k % 2)),kutup(R+2.-.1*(k % 3-1),a,1.95+.3*(k % 2))],[.035,.03,.004],E("1c1a24"),4)
-        for k in (1,4,8,12,16):
+        for k in range(int(120*KT)): a = TAU*k/int(120*KT); ise(a) < math.pi-.28/KT and ise(a) > .28/KT and G.boru([kutup(R+2.,a,1.1),kutup(R+2.,a,1.75+.25*(k % 2)),kutup(R+2.-.1*(k % 3-1),a,1.95+.3*(k % 2))],[.035,.03,.004],E("1c1a24"),4)
+        for k in (1,5,7,11,16,21,26,30):
             a = (S[k]+S[(k+1) % n])/2
-            if ise(a) > 2.6: continue
+            if ise(a) > kapida or k in kirik or (k+1) % n in kirik: continue
             p = kutup(r*math.cos(math.pi/n),a); z0 = 8.2; z1 = 3.6+1.2*rastgele(k,31)
             for q in range(int((z0-z1)/.26)): G.boru([p+V(0,0,z0-.26*q),p+V(0,0,z0-.26*q-.2)],.035+.02*(q % 2),E("24222c"),4)
             for u in range(8): e = TAU*u/8; G.boru([p+V(.08*math.cos(e),.08*math.sin(e),z1),p+V(.42*math.cos(e),.42*math.sin(e),z1-.35),p+V(.42*math.cos(e),.42*math.sin(e),z1-1.15),p+V(.1*math.cos(e),.1*math.sin(e),z1-1.35)],.03,E("24222c"),4)
             G.kure(p+V(0,0,z1-1.0),.13,E("cfc6b0"),n=6,m=5,smooth=False)
         for k, a in enumerate(S):
-            if ise(a) > 2.7 or k % 4 != 1: continue
+            if ise(a) > kapida or k % 4 != 1: continue
             c = kutup(r,a,7.0 if k not in kirik else 3.6); q = kutup(-1,a+.6*(k % 3-1)); G.kure(c+V(0,0,.22),V(.16,.16,.20),E("0e0d14"),n=7,m=5); G.kure(c+q*.14+V(0,0,.46),.11,E("0e0d14"),n=6,m=5); G.boru([c+q*.22+V(0,0,.46),c+q*.40+V(0,0,.42)],[.04,.004],E("2c2a30"),4); G.boru([c-q*.1+V(0,0,.2),c-q*.45+V(0,0,.02)],[.09,.02],E("0e0d14"),4)
             for s in (-1,1): G.kure(c+q*.22+V(-q[1],q[0],0)*.06*s+V(0,0,.50),.022,E("ff3a3a",1.5),n=4,m=3)
         for k in range(9): y = -34+7.5*k+3*rastgele(k,41); z = 22+15*rastgele(k,42); w = 9+9*rastgele(k,43); G.parla([V(79,y-w,z),V(79,y-w*.4,z+1.3),V(79,y+w*.5,z+1.6),V(79,y+w,z+.3),V(79,y+w*.3,z-1.1),V(79,y-w*.5,z-.9)],E("14131c",.55))                       # ayın önünden geçen bulutlar
+        # ---- teraslar: yuvarlak taş taban, kenarda korkuluk direkleri ve fener; merkeze bakan iki rampa
+        def teras(a, uz, tr, th, rampalar):
+            p = kutup(uz,a); m = int(TAU*tr/1.05)
+            for z in range(int(round(th/.5))):
+                for k in range(m): e = TAU*(k+(z % 2)*.5)/m; G.tas(p+kutup(tr-.28,e,z*.5+.25),(.56,TAU*tr/m-.03,.48),"565468" if z % 2 else M,Rz(math.degrees(e)),oyna=.12,t=z+k)
+            for k in range(m): e = TAU*k/m; G.tas(p+kutup(tr-.30,e,th-.08),(.82,TAU*tr/m+.02,.18),"86849c",Rz(math.degrees(e)),oyna=.05)          # açık renk kenar: nereye kadar basılacağı görünür
+            y = -tr
+            while y < tr:
+                x = -tr
+                while x < tr:
+                    q = (x+.6,y+.5); math.hypot(*q) < tr-.55 and G.tas(p+V(q[0],q[1],th-.12),(1.17,.97,.2),"5e5c72" if rastgele(x,y,int(uz)) > .2 else "4a4658",oyna=.10); x += 1.2
+                y += 1.
+            R_ = []
+            for e, boy, en in rampalar:
+                egim = math.degrees(math.atan2(th,boy)); ad = int(boy/.62); L = math.hypot(boy,th); u = kutup(1,e); w = V(-u[1],u[0],0)
+                for k in range(ad):
+                    t = (k+.5)/ad; c = p+u*(tr+boy*t)+V(0,0,th*(1-t)-.10)
+                    for j in range(3): G.tas(c+w*((j-1)*en/3),(L/ad-.03,en/3-.03,.2),"747288" if (k+j) % 2 else "66647a",Rz(math.degrees(e))@Ry(egim),oyna=.08,t=k)
+                for s in (-1,1):                                                                                                                  # rampanın yan duvarları
+                    o = p+w*s*(en/2); G.ekle([o+u*(tr-.4),o+u*(tr+boy),o+u*(tr-.4)+V(0,0,th-.16)],[(0,1,2) if s > 0 else (0,2,1)],E("4a4860"),False)
+                    q = p+u*(tr+boy+.15)+w*s*(en/2+.25); G.tas((q[0],q[1],.45),(.42,.42,.9),M); G.kure(V(q[0],q[1],1.08),.17,E("ffd28a",1.4),n=7,m=5)        # rampanın başında iki küçük fener
+                A.lamba(p+u*(tr+boy+.2)+V(0,0,1.3),"ffb060",50); R_.append([round(e,3),boy,en])
+            for k in range(m):                                                                                                                       # dış kenarda kırık korkuluk (rampalara gelmez)
+                e = TAU*k/m
+                if min(abs((e-q[0]+math.pi) % TAU-math.pi) for q in rampalar) < (rampalar[0][2]/2+.5)/tr or ise(e-a) > 1.75 or rastgele(k,int(uz),5) < .25: continue
+                h = .45+.35*rastgele(k,int(a*10)); G.tas(p+kutup(tr-.25,e,th+h/2),(.22,.22,h),"747288",oyna=.06)
+            for k in range(26): e = TAU*rastgele(k,int(uz),9); min(abs((e-q[0]+math.pi) % TAU-math.pi) for q in rampalar) > (rampalar[0][2]/2+.9)/tr and cicek(G,*(p+kutup(tr+.35+.5*rastgele(k,3),e))[:2],k+int(a*50),CIC[k % 3],1.1)
+            YUKSEK.append(dict(x=round(float(p[0]+MX),2),y=round(float(p[1]),2),r=tr,h=th,rampa=R_))
+        teras(0., 29.5, 6., 2.6, ((math.pi+.95,7.,3.4),(math.pi-.95,7.,3.4)))                                                                        # büyük teras: ayın altında
+        for s in (-1,1): teras(s*1.42, 27.5, 4.6, 2., ((s*1.42+math.pi+.75*s,5.6,3.),(s*1.42+math.pi-1.0*s,5.6,3.))); teras(s*2.36, 29., 3.8, 1.5, ((s*2.36+math.pi-.9*s,4.4,2.8),))
+        # ---- dış halkada siperler: tek sütunlar ve yıkık duvar parçaları (daire siperlerin dizisi)
+        for k, (a, uz) in enumerate(((.70,25.),(-.70,25.),(.93,31.),(-.93,31.),(1.90,24.),(-1.90,24.),(2.72,23.),(-2.72,23.))):
+            p = kutup(uz,a); w = kutup(1,a+math.pi/2+.25*(k % 3-1)); parca = 3 if k < 4 else 2
+            for j in range(parca):
+                q = p+w*(j-(parca-1)/2)*1.5; h = (2.7,3.4,2.2)[(j+k) % 3]; SIPER.append([round(float(q[0]+MX),2),round(float(q[1]),2),1.05]); engel(q,1.05)
+                for z in range(int(h/.55)): G.tas((q[0],q[1],.27+.55*z),(1.62 if z % 2 else 1.5,.78,.53),M if (z+j) % 2 else "565468",Rz(math.degrees(math.atan2(w[1],w[0]))+3*(rastgele(z,k,j)-.5)),oyna=.14,t=z+j*7)
+            moloz(G,(p[0]+w[0]*3,p[1]+w[1]*3),"504e62",9,.9)
+            for j in range(14): e = TAU*rastgele(j,k,15); cicek(G,*(p+kutup(1.6+1.3*rastgele(j,k,16),e))[:2],j+k*17,CIC[j % 3],1.1)
+        # ---- meydanla duvar arası boş kalmasın: mezar kümeleri, çiçekler, alçak fenerler (engel değiller, hepsi alçak)
+        def bos(q, pay): return all(math.hypot(q[0]+MX-t["x"],q[1]-t["y"]) > t["r"]+7.5+pay for t in YUKSEK) and all(math.hypot(q[0]+MX-x,q[1]-y) > 2.2+pay for x, y, _ in SIPER)
+        for k in range(150):
+            a, uz = TAU*rastgele(k,61), 18.5+19*rastgele(k,62); q = kutup(uz,a)
+            if ise(a) > math.pi-.22 or not bos(q,0): continue
+            if k % 5 == 0: G.tas((q[0],q[1],.10),(1.0,.55,.2),"403e50",Rz(360*rastgele(k,63)),oyna=.1); G.tas((q[0],q[1],.26),(.55,.30,.14),"565468",Rz(360*rastgele(k,64)),oyna=.1)
+            elif k % 5 == 1: moloz(G,q,"504e62",5,.6)
+            else: [cicek(G,q[0]+1.6*(rastgele(k,j)-.5),q[1]+1.6*(rastgele(k,j,2)-.5),k*7+j,CIC[(k+j) % 3],1.05) for j in range(7)]
     yerlestir(G, bahce, (MX,0,0))
     for q in ENGEL: q[0] = round(q[0]+MX,2)
     kapi_cercevesi(G,M,"747288"); koridor(G,"504e62","56546a",3.2)
     for s in (-1,1): [cicek(G,-30+12*rastgele(k,s),s*(2.5+.5*rastgele(k,s,2)),k+s*99,CIC[k % 3],1.1) for k in range(40)]
-    return dict(ad="Ay Bahçesi", kapi="guve", gok=("14161f","5c6072"), sis=("7c8096",12,74,.80), gunes=((.72,.16,.62),"b8c2d8",1.75), ortam="626880", toz="9a94a0", hava=dict(doygun=.88, yerSis=.42, ortam=.62), alan=dict(r=R,mx=MX), siper=SIPER)
+    return dict(ad="Ay Bahçesi", kapi="guve", gok=("14161f","5c6072"), sis=("7c8096",18,120,.80), gunes=((.72,.16,.62),"b8c2d8",1.75), ortam="626880", toz="9a94a0", hava=dict(doygun=.88, yerSis=.42, ortam=.62), alan=dict(r=R,mx=MX), siper=SIPER, yuksek=YUKSEK, q=180)
 
 def orman(G):
     daire_zemin(G, lambda x, y: "4e6b38" if math.sin(x*.9+1.3*math.sin(y*.8))+math.sin(y*1.3+x*.35) > .1 else "4a4634",.75,.55,.30,0,5); halka_kutu(G,21,40,(7,3.6,.2),"35482c",-.15,.3)
@@ -307,7 +354,7 @@ def aynakatedrali(G):
     return dict(ad="Kırık Ayna Katedrali", kapi="vitray", gok=("1a0c2c","7a2c5c"), sis=("5a2450",17,85,.8), gunes=((.5,-.4,.75),"ffc8e0",1.0), ortam="6a4a80", toz="ff9ad0")
 ARENALAR = dict(katedral=katedral, aybahcesi=aybahcesi, orman=orman, saatkulesi=saatkulesi, tapinak=tapinak, aynakatedrali=aynakatedrali)
 Q = 300.
-def paket(G, parca=False):
+def paket(G, Q=300.):
     P, R, I = [], [], []; V_ = np.array(G.v); es = {}
     for n, (f, m, sm) in enumerate(zip(G.f, G.m, G.sm)):
         c = [int(min(1,max(0,x))*255+.5) for x in m[0]]+[int(min(255,m[1]*120))]; d = []
@@ -323,7 +370,7 @@ def paket(G, parca=False):
 if __name__ == "__main__":
     os.makedirs(VERI, exist_ok=True); ar = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     for ad in ar or ARENALAR:
-        ISIKLAR.clear(); PARILTI.clear(); ENGEL.clear(); G = Sahne(); h = ARENALAR[ad](G); a, b1 = paket(G); k, b2 = paket(kanat(h["kapi"]))
+        ISIKLAR.clear(); PARILTI.clear(); ENGEL.clear(); G = Sahne(); h = ARENALAR[ad](G); a, b1 = paket(G,h.get("q",Q)); k, b2 = paket(kanat(h["kapi"]),h.get("q",Q))
         for q in ("p","c","i"): k[q] += len(b1)
         h.update(id=ad, mesh=a, kanat=k, isik=[[round(x,3) for x in q] for q in ISIKLAR], parilti=[[round(x,3) for x in q] for q in PARILTI], engel=ENGEL)
         open(os.path.join(VERI,f"arena_{ad}.js"),"w",encoding="utf8").write(f"VERI[\"arena_{ad}\"]={{h:{json.dumps(h,ensure_ascii=False,separators=(',',':'))},b:\"{base64.b64encode(b1+b2).decode()}\"}};\n"); print(ad, a["n"]//3, "üçgen", len(b1)//1024, "KB", len(ISIKLAR), "ışık", flush=True)

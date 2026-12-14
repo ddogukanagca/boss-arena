@@ -1,8 +1,8 @@
 // Ekransız bot maçları: oyunu hızla oynatıp sonuçları sayar.
 // Çalıştır: node mac.js kralice savasci,tank,suikastci 20   (boss, takım, maç sayısı)
-const fs = require("fs"), path = require("path"), vm = require("vm"), Dunya = require("./dunya.js");
+const fs = require("fs"), path = require("path"), vm = require("vm"), Dunya = require("./dunya.js"), Hesap = require("./hesap.js"), AYAR = require("./ayar.js");
 const veri = {}; function baslik(ad) { if (!veri[ad]) { const k = { VERI: {} }; vm.runInNewContext(fs.readFileSync(path.join(__dirname, "veri", ad + ".js"), "utf8"), k); veri[ad] = k.VERI[ad].h; } return veri[ad]; }
-function hazirla(roller, boss, tohum) { for (const id of [...roller, boss]) Dunya.karakterTanit(id, baslik(id)); const arena = baslik(boss).arena; Dunya.arenaTanit(arena, baslik("arena_" + arena)); return Dunya.kur({ roller, boss, arena, tohum, insan: 1 }); }
+function hazirla(roller, boss, tohum, zorluk) { for (const id of [...roller, boss]) Dunya.karakterTanit(id, baslik(id)); const arena = baslik(boss).arena; Dunya.arenaTanit(arena, Hesap.arenaBuyut(baslik("arena_" + arena), Hesap.haritaKat(AYAR, baslik("arena_" + arena), roller.length))); return Dunya.kur({ roller, boss, arena, tohum, insan: 1, zorluk }); }
 // Baştan sona botların oynadığı bir maç. enCok: kaç saniyede bitmezse berabere sayılır
 function macOyna(roller, boss, tohum, enCok = 600) {
   const d = hazirla(roller, boss, tohum), hasar = roller.map(() => 0), dusme = roller.map(() => 0); d.kisiler[0].bot = true; let basla = null;

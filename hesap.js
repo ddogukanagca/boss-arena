@@ -11,6 +11,31 @@ const Hesap = (() => {
   // Dünya sınırı: yuvarlak arena + koridor + kapı. acik: kapı kırıldı mı, perde: savaş başladı mı (geri çıkış kapalı)
   // alan: { r: yarıçap, mx: merkezin x'i }. Büyük arenada merkez kayar ki kapı hep aynı yerde kalsın
   const ARENA = 15.4, KAPI = -17.5, ALAN = { r: ARENA, mx: 0 };
+  // Arenayı kapının hizasından başlayarak k katına açar. Kapı ve koridor (|y| < 3,5) yerinde kalır, aradaki geçiş yumuşaktır
+  function acilim(k, alan = ALAN) {
+    const x0 = alan.mx - alan.r, M = x0 + alan.r * k; return (x, y, z = 0) => {
+      const q = kis(Math.max(x - x0, Math.abs(y) - 3.5) / 4, 0, 1), e = q * q * (3 - 2 * q), s = 1 + (k - 1) * e, u = Math.hypot(x - alan.mx, y); if (u <= alan.r || e < 1) return [x0 + (x - x0) * s, y * s, z * (1 + (s - 1) * .5), s];
+      const v = alan.r * k + u - alan.r, t = 1 - kis((u - alan.r - 6) / 14, 0, 1); return [M + (x - alan.mx) / u * v, y / u * v, z * (1 + (k - 1) * .5 * t), 1]; // duvarın dışı (ağaçlar, dağlar, ay) şişmez, yalnız uzaklaşır
+    };
+  }
+  // Arenanın kişi sayısına göre katı (A: ayar.js)
+  const haritaKat = (A, h, kisi) => { const L = (h.alan?.r || ARENA) > 30 ? A.haritaBuyuk : A.harita; return L[Math.min(L.length, Math.max(1, kisi)) - 1]; };
+  function arenaBuyut(h, k) { // arena başlığının büyütülmüş kopyası; çizilen köşeler motor.js'te aynı acilim ile taşınır
+    if (k === 1) return { ...h, alan: h.alan || ALAN, kat: 1 }; const A = h.alan || ALAN, n = acilim(k, A), x0 = A.mx - A.r, daire = ([x, y, r]) => { const [a, b, , s] = n(x, y); return [a, b, r * s]; };
+    return { ...h, kat: k, alan: { r: A.r * k, mx: x0 + A.r * k }, engel: h.engel.map(daire), siper: (h.siper || []).map(daire), yuksek: (h.yuksek || []).map((t) => { const [x, y, , s] = n(t.x, t.y); return { x, y, r: t.r * s, h: t.h * (1 + (s - 1) * .5), rampa: t.rampa.map(([a, boy, en]) => [a, boy * s, en * s]) }; }), isik: h.isik.map(([x, y, z, ...q]) => [...n(x, y, z).slice(0, 3), ...q]), parilti: h.parilti.map(([x, y, z, ...q]) => [...n(x, y, z).slice(0, 3), ...q]) };
+  }
+  // Yüksek yerler: yuvarlak teras { x, y, r, h } ve ona çıkan rampalar [yön, boy, en]. Yerin yüksekliğini verir
+  function zemin(x, y, yuksek = []) {
+    let z = 0; for (const t of yuksek) { const dx = x - t.x, dy = y - t.y, u = Math.hypot(dx, dy); if (u <= t.r) { z = Math.max(z, t.h); continue; } for (const [a, boy, en] of t.rampa) { const c = Math.cos(a), s = Math.sin(a), g = dx * c + dy * s; if (g > 0 && g < t.r + boy && Math.abs(dy * c - dx * s) <= en / 2) z = Math.max(z, t.h * kis((t.r + boy - g) / boy, 0, 1)); } } return z;
+  }
+  // Duvarından geçilmez: ayağın (z) bir adımdan (esik) yüksek olan teras ve rampa yanları dışarı iter
+  function yuksekItme(x, y, z, r, yuksek = [], esik = .5) {
+    for (const t of yuksek) {
+      let dx = x - t.x, dy = y - t.y, u = Math.hypot(dx, dy), rampada = false;
+      for (const [a, boy, en] of t.rampa) { const c = Math.cos(a), s = Math.sin(a), g = dx * c + dy * s, p = dy * c - dx * s; if (g <= 0 || g > t.r + boy || Math.abs(p) >= en / 2 + r) continue; const h = t.h * kis((t.r + boy - g) / boy, 0, 1); if (h - z <= esik) { if (Math.abs(p) <= en / 2) rampada = true; continue; } if (g > t.r * .9) { const q = (p < 0 ? -1 : 1) * (en / 2 + r); x = t.x + c * g - s * q; y = t.y + s * g + c * q; dx = x - t.x; dy = y - t.y; u = Math.hypot(dx, dy); } }
+      if (!rampada && t.h - z > esik && u < t.r + r && u > 1e-5) { x = t.x + dx / u * (t.r + r); y = t.y + dy / u * (t.r + r); }
+    } return [x, y];
+  }
   function sinirla(x, y, r, engeller, acik, perde, alan = ALAN) {
     if (x < KAPI + 1.1 && !perde) { // koridor ve kapı boşluğu
       x = Math.max(x, -30.2 + r); const yarim = (x > KAPI - 1 ? 2.45 : 3.0) - r; y = kis(y, -yarim, yarim); if (!acik) x = Math.min(x, KAPI - .6 - r); return [x, y];
@@ -39,7 +64,22 @@ const Hesap = (() => {
   function sureAt(A, kare) { const Z = A.zaman; if (!Z) return kare / A.fps; const i = kis(Math.floor(kare), 0, Z.length - 2); return Z[i] + (Z[i + 1] - Z[i]) * kis(kare - i, 0, 1); }
   function kareAt(A, sn) { const Z = A.zaman; if (!Z) return sn * A.fps; let i = 0; while (i < Z.length - 2 && Z[i + 1] <= sn) i++; return i + kis((sn - Z[i]) / (Z[i + 1] - Z[i]), 0, 1); }
   // Havada uçan küçük düşmanlar (güveler): vurulacak küreler [x, y, z, yarıçap]
-  const guveKure = (m, r) => [m.x, m.y, 1.25, r];
-  return { guveKure, sureAt, kareAt, kis, parcaUzak, degiyor, nisanNoktasi, siperde, ALAN, TAU, aciFark, donustur, uzaklik, rastgele, konide, sinirla, kameraUzak, ARENA, KAPI };
+  const guveKure = (m, r) => [m.x, m.y, (m.z || 0) + 1.25, r];
+  // Kurulan takıma göre denge. Takımın toplam vuruşu kişi başı hedefin altındaysa eksiği botlar (bot yoksa herkes) daha sert vurarak kapatır;
+  // boss'un canı takımın son vuruş gücüyle, boss'un hasarı takımın dayanıklılığıyla orantılıdır. Böylece her rolle kazanılabilir.
+  function takimDenge(A, roller, insan = 1) {
+    const G = A.takimGuc, n = roller.length, vur = roller.map((r) => G.vur[r] ?? G.hedef), hedef = G.hedef * n, eksik = hedef - vur.reduce((t, x) => t + x, 0), botlu = n > insan, dolduran = (i) => !botlu || i >= insan, pay = vur.reduce((t, x, i) => t + (dolduran(i) ? x : 0), 0), kat = kis(1 + eksik / pay, 1, G.enCok);
+    const K = vur.map((x, i) => dolduran(i) ? kat : 1), toplam = vur.reduce((t, x, i) => t + x * K[i], 0);
+    const N = Math.min(n, G.etki.length) - 1, yakin = roller.filter((r) => A.roller[r].attack.menzil).length, sifa = roller.some((r) => A.roller[r].skill.sifa || A.roller[r].ulti.sifa),
+      ham = Math.max(.45, Math.exp(n === 1 ? G.tek[roller[0]] ?? 0 : roller.reduce((t, r) => t + (G.dayan[r] ?? 0), 0) * G.etki[N] + G.yakinCift[N] * yakin * (yakin - 1) / 2 + (sifa ? 0 : G.sifasiz[N]) + (yakin ? 0 : G.yakinsiz[N]))), hasar = Math.min(ham, G.enHasar[N]); // sınırı aşan dayanıklılık hasara değil boss'un canına gider: kimse tek vuruşta ölmez
+    return { vur: K, bot: botlu ? kat : 1, can: toplam / hedef * (ham / hasar) ** G.tasma, hasar };
+  }
+  // Menüde takımın altında yazan kısa denge notu: oyunun bu takıma göre neyi değiştirdiğini söyler
+  function takimNotu(A, roller) {
+    const D = takimDenge(A, roller), G = A.takimGuc, T = { ...D, hasar: D.hasar / G.olagan[Math.min(roller.length, G.olagan.length) - 1] }, L = [], y = (k) => "%" + Math.round(Math.abs(k - 1) * 100); if (roller.length === 1) return "Tek kişilik denge: boss'un canı ve hasarı düşük, bir kez son nefesle kalkarsın.";
+    if (T.bot > 1.04) L.push(`botlar ${y(T.bot)} daha sert vurur`); if (T.hasar < .95) L.push(`boss ${y(T.hasar)} daha hafif vurur`); else if (T.hasar > 1.05) L.push(`boss ${y(T.hasar)} daha sert vurur`); if (Math.abs(T.can - 1) > .05) L.push(`boss'un canı ${y(T.can)} ${T.can > 1 ? "fazla" : "az"}`);
+    return L.length ? `Takımına göre: ${L.join(", ")}.` : "Takımın dengeli, boss olağan gücünde.";
+  }
+  return { takimDenge, takimNotu, haritaKat, zemin, yuksekItme, acilim, arenaBuyut, guveKure, sureAt, kareAt, kis, parcaUzak, degiyor, nisanNoktasi, siperde, ALAN, TAU, aciFark, donustur, uzaklik, rastgele, konide, sinirla, kameraUzak, ARENA, KAPI };
 })();
 if (typeof module !== "undefined") module.exports = Hesap;
