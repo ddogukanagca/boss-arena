@@ -40,16 +40,27 @@ body[data-durum=oyun][data-bakis="1"]{cursor:none}#isabet{position:absolute;left
   <div id="duyuru" role="status"><strong></strong><span></span></div><div id="ipucu"></div>
   <div id="nisan" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><div id="isabet" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="toplam" hidden></div><div id="yuk" hidden aria-hidden="true"></div><div id="vazgec" hidden>Bırak: at · Sağ tık: vazgeç</div>
   <div id="yara" aria-hidden="true"></div><div id="kenar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="adlar" aria-hidden="true"></div><div id="agDurum" role="status" hidden></div>
   <div id="kalk" hidden><b id="kalkSn"></b>kalkmana kalan</div>
-  <div id="alt" hidden><div id="takim"></div><div id="yetenek"><div class="yet hazir" id="y_duz"><kbd>Sol tık</kbd><small>Düz vuruş</small><div id="kombo" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="yet" id="y_kacis" style="width:84px"><kbd>Boşluk</kbd><small>Kaçış</small></div><div class="yet" id="y_skill"><kbd>E</kbd><small></small><span></span><em></em></div><div class="yet" id="y_ulti"><kbd>Q</kbd><small></small><span></span><em></em></div></div></div>
+  <div id="alt" hidden><div id="takim"></div><div id="yetenek"><div class="yet hazir" id="y_duz"><kbd>Sol tık</kbd><small>Düz vuruş</small><div id="kombo" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="yet" id="y_kanat" style="width:120px" hidden><kbd>Sağ tık</kbd><small>Kanat şoku</small><em></em></div><div class="yet" id="y_kacis" style="width:84px"><kbd>Boşluk</kbd><small>Kaçış</small></div><div class="yet" id="y_skill"><kbd>E</kbd><small></small><span></span><em></em></div><div class="yet" id="y_ulti"><kbd>Q</kbd><small></small><span></span><em></em></div></div></div>
 </div>
 <div id="etiket"></div>
 <div id="giris">
   <h1>Boss arenası</h1>
-  <div class="dugmeler"><button id="gTek" class="ana">Tek oyna</button><button id="gBirlikte" disabled>Birlikte oyna<small>hazırlanıyor</small></button><button id="gSes"></button></div>
+  <div class="dugmeler"><button id="gTek" class="ana">Tek oyna</button><button id="gBirlikte">Birlikte oyna</button><button id="gSes"></button></div>
 </div>
+<form id="birlikte" hidden autocomplete="off">
+  <h1>Birlikte oyna</h1>
+  <label>Adın <input id="oAd" maxlength="14" spellcheck="false"></label>
+  <div class="yollar">
+    <section><button type="button" id="oKur" class="ana">Oda kur</button><p>Çıkan kodu arkadaşlarına ver.</p></section>
+    <section><label>Oda kodu <input id="oKod" maxlength="5" spellcheck="false" autocapitalize="characters" placeholder="ABC23"></label><button id="oGir">Odaya gir</button></section>
+  </div>
+  <p id="oMesaj" role="status"></p><button type="button" id="oVazgec">Geri</button>
+</form>
 <div id="menu">
   <h1>Boss arenası</h1>
+  <section id="mOda" aria-label="Oda" hidden><p>Oda kodu</p><strong id="odaKod"></strong><div><button id="odaKopya">Kodu kopyala</button><button id="odaLink">Linki kopyala</button></div></section>
   <section id="mRol" aria-label="Rolün">
     <div class="secici"><button class="ok" data-yon="-1" aria-label="Önceki"></button><strong></strong><button class="ok ileri" data-yon="1" aria-label="Sonraki"></button><span class="taslakMi" hidden>taslak</span></div>
     <div class="simgeler"></div>
@@ -78,6 +89,6 @@ body[data-durum=oyun][data-bakis="1"]{cursor:none}#isabet{position:absolute;left
   <div id="durTuslar"></div>
 </div>
 <div id="yukleniyor">Yükleniyor</div><div id="hata" hidden></div>
-<script src="veri/palet.js"></script><script src="ayar.js"></script><script src="hesap.js"></script><script src="dunya.js"></script><script src="motor.js"></script><script src="ozet.js"></script><script src="oyun.js"></script><script src="sahne.js"></script><script src="simge.js"></script><script src="ekranlar.js"></script>
+<script src="veri/palet.js"></script><script src="ayar.js"></script><script src="hesap.js"></script><script src="dunya.js"></script><script src="motor.js"></script><script src="ozet.js"></script><script src="ag/paket.js"></script><script src="ag/tahmin.js"></script><script src="baglanti.js"></script><script src="oyun.js"></script><script src="sahne.js"></script><script src="simge.js"></script><script src="odaekran.js"></script><script src="ekranlar.js"></script>
 <script>Ekranlar.baslat();</script>
 </body></html>

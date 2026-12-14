@@ -40,8 +40,8 @@ const AYAR = {
   bosslar: { kralice: { can: 10500, olcek: 1.18, yaricap: 1, yakin: 3.2, kameraUzak: 6.6, hiz: 3.1, donus: 3.2,
     // faz: bu can oranlarının altında sonraki faza geçer; dizilerde sıra faz 1, 2, 3 içindir
     faz: { esik: [.66, .33], hiz: [1, 1.03, 1.07], alinan: [1, 1.08, 1.15], bekle: [1, .88, .76] }, ara: [1.05, .65], durak: .09, // ara: iki hamle arası bekleme [en az, rastgele ek] saniye; durak: vuruşu değince boss kaç saniye takılır
-    // takim: oyuncu sayısına göre (1, 2, 3, 4 kişi). can, denge ve hasar: kat, sik: hamleler arası bekleme katı
-    takim: { can: [.31, .76, 1.4, 2.25], denge: [1, 1.5, 2, 2.6], sik: [1.35, 1.1, .7, .3], hasar: [.59, .94, .93, .93] },
+    // takim: oyuncu sayısına göre (1, 2, 3 ... 8 kişi). can, denge ve hasar: kat, sik: hamleler arası bekleme katı
+    takim: { can: [.31, .76, 1.4, 2.25, 3, 3.7, 4.4, 5.1], denge: [1, 1.5, 2, 2.6, 3.1, 3.6, 4.1, 4.6], sik: [1.35, 1.1, .7, .3, .25, .2, .2, .2], hasar: [.59, .94, .93, .93, 1.1, 1.2, 1.3, 1.4] },
     // sersem: sure; art: her sersemlemeden sonra denge bu katla zorlaşır; koruma: ayılınca bu kadar saniye denge dolmaz
     sersem: { sure: 2.8, art: 1.35, koruma: 5 },
     // baski: son saniyelerde canının bu oranı kadar hasar yerse beklemeden karşılık verir
@@ -85,6 +85,11 @@ const AYAR = {
     yilan: { gok: "girdap", renk: "#b5f0dc", krater: "#74cdb8", parca: "kabarcik", boy: 1.2 },
     seraf: { gok: "gul", renk: "#f4e6f2", krater: "#4a2f5c", parca: "cam", yuzer: 1.2, boy: 1.1 },
   },
+  // Boss'u oyuncunun yönetmesi. can: canının katı; yuru, kos: hızı; bekle: hamlelerin bekleme süresi (ulti kendi süresini kullanır); ilk: savaş başındaki beklemeler
+  bossOyuncu: { can: .9, kamera: { uzak: 9.5, yukseklik: 5, omuz: 2.5 }, yuru: 4.6, kos: 6.6, bekle: { bicme: .4, kanat: 4, orak: 4.5, suzul: 9 }, ilk: { bicme: 0, kanat: 0, orak: 1, suzul: 5 },
+    tuslar: [["Sol tık", "Tırpan", "attack", "bicme"], ["Sağ tık", "Kanat şoku", "kanat", "kanat"], ["E", "Ay orakları", "skill", "orak"], ["Q", "Ölü Ay", "ulti", "ulti"], ["Boşluk", "Güve bulutu", "kacis", "suzul"]] },
+  // Birlikte oynama. surum: kurallar değişince artırılır, eski sayfayla yeni sunucu konuşmaz; sunucu: internetteki adres (boşsa birlikte oynama yalnız kendi bilgisayarında çalışır)
+  ag: { surum: 1, sunucu: "", enCok: 8, anlik: 4 }, // anlik: kaç adımda bir durum yollanır (4 = saniyede 15)
   // Takıma göre denge (hesap.js takimDenge). vur: rolün botla ölçülen saniyelik hasarı; hedef: kişi başı beklenen; enCok: eksik kapatılırken vuruş en çok bu kata çıkar
   // dayan: rol takımdayken boss'un hasarı ne kadar artabilir (+) ya da azalmalı (-); etki: 1, 2, 3, 4 kişide bunun gücü
   takimGuc: { hedef: 38, enCok: 1.6, vur: { savasci: 72, tank: 32, suikastci: 49, nisanci: 34, buyucu: 35, sifaci: 13, cagirici: 32, kesis: 40, simyaci: 24, ozan: 17 },

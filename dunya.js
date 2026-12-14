@@ -45,12 +45,12 @@ const Dunya = (() => {
 
   const zor = (d) => A.zorluk[d.zorluk];
   // ---- kurulum. roller: ilki odayı kuran oyuncu; insan: baştan kaç kişi gerçek oyuncu
-  function kur({ roller, boss, arena, tohum = 1, insan = 1, iceride = false, zorluk = "normal" }) { // iceride: kapı kırılmış, herkes arenanın eşiğinde (tekrar deneme)
+  function kur({ roller, boss, arena, tohum = 1, insan = 1, iceride = false, zorluk = "normal", bossOyuncu = false }) { // bossOyuncu: boss'u bir insan yönetir // iceride: kapı kırılmış, herkes arenanın eşiğinde (tekrar deneme)
     const d = { tohum: tohum >>> 0, zaman: 0, savas: false, sonuc: null, sonucT: 0, sayac: 0, mermi: [], orak: [], bolge: [], yarik: [], kubbe: [], olay: [], kapi: { can: A.kapi.can, acik: false, t: 0 }, arena, zorluk };
     const varlik = (id, tip, no) => { const v = { no, id, tip, x: 0, y: 0, z: 0, yaw: 0, anim: "idle", kare: 0, durum: "serbest", sure: 0, vurulan: 0 }; v.can = v.canMax = ayar(v).can; return v; };
-    d.kisiler = roller.map((id, no) => ({ ...varlik(id, "rol", no), insan: no < insan, bot: no >= insan, bekle: { skill: 0, ulti: 6 }, kalkan: 0, kalkanNo: no, dokunulmaz: 0, dusN: 0, yerdeT: 7, koruma: 0, korumaH: 0, turKoruma: {}, isinZ: -9, kacisB: 0, zar: rastgele(d), bt: 0, kacBot: 0, tehlikeB: 0, komboNo: 0, komboT: 0, gizli: false, yakaladi: false, degdi: 0, takip: false, nisan: null, isabetN: 0, yuk: 0, yuklu: false, kirici: 0, onden: 0, vurKat: 1, nefes: A.sonNefes.kez, uzakT: 0, tehdit: 0, avZ: -99, alis: { say: {}, acik: "", t: 0, arka: 0 }, itme: [0, 0], x: -24.6 + [0, .5, .5, 2.1][no % 4], y: [0, 1.5, -1.6, .9][no % 4] }));
-    d.boss = { ...varlik(boss, "boss", -1), x: yer[arena].alan.mx + (yer[arena].alan.r > 30 ? -4 : 5.5), yaw: Math.PI, denge: 0, ofke: false, hedef: -1, hedefT: 0, ultiT: 14, bekleT: 1.2, yagan: 0, saldiriNo: 0, yanma: { sure: 0, hasar: 0, t: 0, no: 0 }, itme: [0, 0], faz: 1, sira: [], hamle: "", yorgun: 0, gizli: false, bulut: null, vurdu: 0, uyari: false, tehlike: 9, hx: 0, hy: 0, yonu: 1, yonuT: 0, isinT: 0, gecen: 0, durak: 0, cokuk: false, dengeKat: 1, sik: 1, hasarKat: 1, korumaT: 0, baski: 0, kacis: [], kay: null, karsi: "", avT: 8, av: null, baskiZ: -99, ortaZ: -99 };
-    { const B = ayar(d.boss), n = Math.min(4, roller.length) - 1; const T = H.takimDenge(A, roller, insan); d.denge = { can: T.can, hasar: T.hasar, bot: T.bot }; d.kisiler.forEach((k, i) => { k.vurKat = T.vur[i]; }); d.boss.can = d.boss.canMax = B.can * (B.takim ? B.takim.can[n] : .45 + .1833 * roller.length) * T.can * zor(d).can; d.boss.dengeKat = (B.takim ? B.takim.denge[n] : 1) * T.can; d.boss.sik = B.takim ? B.takim.sik[n] : 1; d.boss.hasarKat = (B.takim?.hasar?.[n] ?? 1) * T.hasar; } if (iceride) { d.kapi.acik = true; d.kapi.can = 0; d.kapi.t = 9; d.kisiler.forEach((k, i) => { k.x = Math.max(-12.5, yer[arena].alan.mx - 19) - (i ? .9 : 0); k.y = [0, -2, 2, 3.4][i % 4]; }); } hatirla(d); return d;
+    d.kisiler = roller.map((id, no) => ({ ...varlik(id, "rol", no), insan: no < insan, bot: no >= insan, bekle: { skill: 0, ulti: 6 }, kalkan: 0, kalkanNo: no, dokunulmaz: 0, dusN: 0, yerdeT: 7, koruma: 0, korumaH: 0, turKoruma: {}, isinZ: -9, kacisB: 0, zar: rastgele(d), bt: 0, kacBot: 0, tehlikeB: 0, komboNo: 0, komboT: 0, gizli: false, yakaladi: false, degdi: 0, takip: false, nisan: null, isabetN: 0, yuk: 0, yuklu: false, kirici: 0, onden: 0, vurKat: 1, nefes: A.sonNefes.kez, uzakT: 0, tehdit: 0, avZ: -99, alis: { say: {}, acik: "", t: 0, arka: 0 }, itme: [0, 0], x: -24.6 + [0, .5, .5, 2.1][no % 4] - (no > 3 ? 1.6 : 0), y: [0, 1.5, -1.6, .9][no % 4] * (no > 3 ? -1 : 1) }));
+    d.boss = { ...varlik(boss, "boss", -1), x: yer[arena].alan.mx + (yer[arena].alan.r > 30 ? -4 : 5.5), yaw: Math.PI, denge: 0, ofke: false, hedef: -1, hedefT: 0, ultiT: 14, bekleT: 1.2, yagan: 0, saldiriNo: 0, yanma: { sure: 0, hasar: 0, t: 0, no: 0 }, itme: [0, 0], faz: 1, sira: [], hamle: "", yorgun: 0, gizli: false, bulut: null, vurdu: 0, uyari: false, tehlike: 9, hx: 0, hy: 0, yonu: 1, yonuT: 0, isinT: 0, gecen: 0, durak: 0, cokuk: false, dengeKat: 1, sik: 1, hasarKat: 1, korumaT: 0, baski: 0, kacis: [], kay: null, karsi: "", avT: 8, av: null, baskiZ: -99, ortaZ: -99, oyuncu: bossOyuncu, bekle: bossOyuncu ? { ...A.bossOyuncu.ilk } : {} };
+    { const B = ayar(d.boss), n = Math.min(B.takim?.can.length ?? 8, roller.length) - 1; const T = H.takimDenge(A, roller, insan); d.denge = { can: T.can, hasar: T.hasar, bot: T.bot }; d.kisiler.forEach((k, i) => { k.vurKat = T.vur[i]; }); d.boss.can = d.boss.canMax = B.can * (B.takim ? B.takim.can[n] : .45 + .1833 * roller.length) * T.can * zor(d).can * (bossOyuncu ? A.bossOyuncu.can : 1); d.boss.dengeKat = (B.takim ? B.takim.denge[n] : 1) * T.can; d.boss.sik = B.takim ? B.takim.sik[n] : 1; d.boss.hasarKat = (B.takim?.hasar?.[n] ?? 1) * T.hasar; } if (iceride) { d.kapi.acik = true; d.kapi.can = 0; d.kapi.t = 9; d.kisiler.forEach((k, i) => { k.x = Math.max(-12.5, yer[arena].alan.mx - 19) - (i ? .9 : 0); k.y = [0, -2, 2, 3.4][i % 4] * (i > 3 ? -1.4 : 1); k.x -= i > 3 ? 1.2 : 0; }); } hatirla(d); return d;
   }
   // Önceki adımın yeri: ekran iki adımın arasını yumuşatmak için kullanır
   function hatirla(d) { for (const v of [...d.kisiler, d.boss]) v.on = [v.x, v.y, v.yaw, v.kare, v.anim, v.z]; for (const m of d.mermi) m.on = [m.x, m.y, m.z]; for (const m of d.orak) m.on = [m.x, m.y, m.yon, m.z || 0]; }
@@ -78,7 +78,7 @@ const Dunya = (() => {
   function bossaVur(d, v, h, { buyuk = false, denge = 1, tur = "", nokta = null, kusursuz = false, kirici = false } = {}) {
     const b = d.boss, B = ayar(b); if (!bossVar(d) || b.gizli) return; const ser = b.durum === "sersem"; const arkadan = !tur && ayar(v).arkadan > 1 && Math.abs(aciFark(b.yaw, Math.atan2(v.y - b.y, v.x - b.x))) > 1.9;
     h *= (.85 + rastgele(d) * .3) * v.vurKat; if (ser) h *= 1.6; if (arkadan) h *= ayar(v).arkadan; if (B.faz) h *= B.faz.alinan[b.faz - 1]; if (b.durum === "yerde") { h *= B.yerde.hasar; denge *= B.yerde.denge; }
-    const alisik = tur !== "yanma" && !ser && b.durum !== "yerde" && alis(d, v, tur); if (alisik) h *= 1 - zor(d).alis.direnc;
+    const alisik = !b.oyuncu && tur !== "yanma" && !ser && b.durum !== "yerde" && alis(d, v, tur); if (alisik) h *= 1 - zor(d).alis.direnc;
     b.can = Math.max(0, b.can - h); b.baski += h / b.canMax; v.tehdit += h; if (tur !== "yanma") v.isabetN++; if (!ser && tur !== "yanma" && b.korumaT <= 0) b.denge += h * denge / (B.denge * b.dengeKat); olay(d, "bossaVuruldu", { no: v.no, h, buyuk: !!buyuk, ser, arkadan, tur, nokta, kusursuz, kirici, alisik });
     if (b.can <= 0) { d.sonuc = "zafer"; d.sonucT = 0; b.durum = "oldu"; b.anim = B.hamle ? "yerde" : "darbe"; b.kare = 0; d.orak = []; d.bolge = []; olay(d, "zafer"); }
     else if (b.denge >= 1 && !ser) { b.durum = "sersem"; b.sure = b.sureTam = B.sersem?.sure || 3.2; if (B.sersem) { b.dengeKat *= B.sersem.art; b.korumaT = b.sure + B.sersem.koruma; } b.anim = B.hamle ? "yerde" : "darbe"; b.kare = 0; b.denge = 0; b.sira = []; b.cokuk = false; b.yorgun = 0; b.tehlike = 9; olay(d, "sersem"); }
@@ -219,7 +219,7 @@ const Dunya = (() => {
   function avBasla(d, b, B, L) {
     const U = B.av, uygun = U ? L.filter((k) => k.z > 1 || !ayar(k).attack.menzil || uzaklik(b, k) > U.mesafe) : []; if (!uygun.length) { b.avT = 1; return false; }
     const son = L.reduce((e, k) => k.avZ > (e?.avZ ?? -98) ? k : e, null), puan = (k) => (uygun.length > 1 && k === son ? 0 : 1) * (k.tehdit + 250) * Math.min(1, (d.zaman - k.avZ) / U.unut) * (.6 + rastgele(d) * .8), [k] = uygun.map((k) => [k, puan(k)]).sort((p, q) => q[1] - p[1])[0]; // çok vuran önce gelir, az önce avlanan sonraya kalır
-    b.avT = (U.ara[b.faz - 1] + rastgele(d) * U.ek) * zor(d).bekle; k.avZ = d.zaman; k.uzakT = 0; b.hedef = k.no; b.hedefT = 7; b.baski = 0; b.yorgun += U.yorgun; const tur = k.z > 1 ? "orak" : rastgele(d) < U.bulut ? "suzul" : "kos"; olay(d, "avBasladi", { no: k.no, tur });
+    b.avT = (U.ara[b.faz - 1] + rastgele(d) * U.ek) / Math.max(1, d.kisiler.length / 4) * zor(d).bekle; k.avZ = d.zaman; k.uzakT = 0; b.hedef = k.no; b.hedefT = 7; b.baski = 0; b.yorgun += U.yorgun; const tur = k.z > 1 ? "orak" : rastgele(d) < U.bulut ? "suzul" : "kos"; olay(d, "avBasladi", { no: k.no, tur });
     if (tur === "kos") { b.durum = "av"; b.av = { no: k.no, t: 0 }; b.hamle = "bicme"; b.anim = "walk"; b.kare = 0; b.hx = b.hy = 0; } else { b.hamle = tur; b.sira = tur === "orak" ? [] : ["dogus", "bicme2"]; hareketBasla(d, b, tur); } return true;
   }
   function avAdim(d, b, B, h, u, yon, dt) {
@@ -238,11 +238,17 @@ const Dunya = (() => {
     if (siperde(b, k, yer[d.arena].siper)) { olay(d, "siperTuttu", { no: k.no }); return; }
     const yedi = canAl(d, k, a.hasar, b, b.hamle); if (yedi && a.vur) b.durak = B.durak; if (yedi && a.itme) { const q = Math.atan2(k.y - b.y, k.x - b.x); k.itme = [Math.cos(q) * a.itme * iti, Math.sin(q) * a.itme * iti]; }
   }
+  const kalabalik = (d) => Math.max(1, Math.round(d.kisiler.length / 4 + .1)); // beşinciden sonra: ışınlar, güveler ve uzağa saldırılar kişi sayısıyla çoğalır
   const agirDonus = (b, B, yon) => Math.min(B.donus, .15 + 3.5 * Math.abs(aciFark(b.yaw, yon))); // dönüşün sonunda yavaşlar
   const govdeler = (k) => [[k.x, k.y, .5 + k.z, .45], [k.x, k.y, 1.3 + k.z, .45]];
-  function hamleAdim(d, b, B, L, dt) {
+  // Boss'u yöneten oyuncu: hedefi nişangâha en yakın olandır; hamleyi tuş seçer, uyarı süresi, yorulma ve fazlar aynı kalır
+  const BOSS_TUS = { attack: "bicme", kanat: "kanat", skill: "orak", kacis: "suzul", ulti: "ulti" };
+  function bossHedefNisan(b, L, yon) { const puan = (k) => Math.abs(aciFark(yon, Math.atan2(k.y - b.y, k.x - b.x))) * 9 + uzaklik(b, k) * .35; b.hedef = L.reduce((e, k) => puan(k) < puan(e) ? k : e, L[0]).no; b.hedefT = 9; }
+  function bossTus(b, K) { for (const t of ["ulti", "kacis", "skill", "kanat", "attack"]) if (K[t]) { const ad = BOSS_TUS[t]; if (ad === "ulti" ? b.ultiT <= 0 : !(b.bekle[ad] > 0)) return ad; } return null; }
+  function hamleAdim(d, b, B, L, dt, K) {
     const R = () => rastgele(d), F = B.faz, Z = zor(d); let hz = F.hiz[b.faz - 1] * Z.hiz; b.hedefT -= dt; b.ultiT -= dt; b.bekleT -= dt; b.avT -= dt; b.tehlike = 9; b.baski = Math.max(0, b.baski - B.baski.sonme * dt);
-    if (b.hedefT <= 0 && !b.gizli || !L.some((k) => k.no === b.hedef)) bossHedefSec(d, L); const h = d.kisiler[b.hedef], u = uzaklik(b, h), yon = Math.atan2(h.y - b.y, h.x - b.x);
+    const nisan = K?.nisan ? Math.atan2(K.nisan[1] - b.y, K.nisan[0] - b.x) : b.yaw; if (b.oyuncu) { for (const ad in b.bekle) b.bekle[ad] = Math.max(0, b.bekle[ad] - dt); if (b.durum === "serbest" || !L.some((k) => k.no === b.hedef)) bossHedefNisan(b, L, nisan); }
+    else if (b.hedefT <= 0 && !b.gizli || !L.some((k) => k.no === b.hedef)) bossHedefSec(d, L); const h = d.kisiler[b.hedef], u = uzaklik(b, h), yon = b.oyuncu ? nisan : Math.atan2(h.y - b.y, h.x - b.x);
     if (b.durum === "yerde") { b.sure -= dt; b.kare = yerdeKare(b); if (b.sure <= 0) { b.durum = "serbest"; b.bekleT = .7; } return; }
     if (b.durum === "bulut") { // pul bulutu hedefin arkasına süzülür
       const a = B.hareket.suzul, q = b.bulut; q.t += dt * hz; const p = kis(q.t / a.bulut, 0, 1), s = p * p * (3 - 2 * p), hx = h.x - Math.cos(q.yaw) * a.uzak, hy = h.y - Math.sin(q.yaw) * a.uzak, yan = Math.sin(p * Math.PI) * 2.2 * q.yan, dik = Math.atan2(hy - q.y, hx - q.x) + Math.PI / 2;
@@ -260,7 +266,7 @@ const Dunya = (() => {
       if (a.dalga && t0 < a.dalga && t1 >= a.dalga) { olay(d, "dalgaPatladi", { x: b.x, y: b.y, r: a.yaricap, saldiri: b.anim }); for (const k of L) { const m = uzaklik(b, k); if (m < a.yaricap && k.z < 1.2) bossVurus(d, b, B, k, a, 1 - .45 * m / a.yaricap); } }
       if (a.firlat) a.firlat.forEach((t, i) => { if (t0 < t && t1 >= t) orakAt(d, b, B, h, i, a.hasar); });
       if (a.kaybol && t1 >= a.kaybol) { b.durum = "bulut"; b.gizli = true; b.bulut = { t: 0, x: b.x, y: b.y, yaw: h.yaw, yan: R() < .5 ? -1 : 1 }; olay(d, "bulutOldu"); return; }
-      if (a.isin) { b.isinT -= dt * hz; if (b.isinT <= 0 && b.gecen < a.sure - .5) { b.isinT += a.isin.ara[b.faz - 1]; const A_ = L.filter((k) => d.zaman - k.isinZ > 1), k = (A_.length ? A_ : L)[Math.floor(R() * (A_.length || L.length))], m = (d.zaman - k.isinZ > 1 ? 0 : 2.2) + R() * 2.2, q = R() * Math.PI * 2; k.isinZ = d.zaman; d.bolge.push({ x: k.x + Math.cos(q) * m, y: k.y + Math.sin(q) * m, r: a.isin.yaricap, o: 0, sure: a.isin.sure, h: a.isin.hasar, hamle: "ulti" }); } }
+      if (a.isin) { b.isinT -= dt * hz; if (b.isinT <= 0 && b.gecen < a.sure - .5) { b.isinT += a.isin.ara[b.faz - 1]; for (let tekrar = kalabalik(d); tekrar > 0; tekrar--) { const A_ = L.filter((k) => d.zaman - k.isinZ > 1), k = (A_.length ? A_ : L)[Math.floor(R() * (A_.length || L.length))], m = (d.zaman - k.isinZ > 1 ? 0 : 2.2) + R() * 2.2, q = R() * Math.PI * 2; k.isinZ = d.zaman; d.bolge.push({ x: k.x + Math.cos(q) * m, y: k.y + Math.sin(q) * m, r: a.isin.yaricap, o: 0, sure: a.isin.sure, h: a.isin.hasar, hamle: "ulti" });  } } }
       if (a.yer && t0 < a.yer && t1 >= a.yer) olay(d, "yereCarpti", { x: b.x + Math.cos(b.yaw) * 2.6, y: b.y + Math.sin(b.yaw) * 2.6, saldiri: b.anim });
       if (a.sure ? b.gecen >= a.sure : t1 >= son_ - .02 || a.kes && t1 >= a.kes && (b.sira.length || b.yorgun >= B.yerde.esik[b.faz - 1])) {
         if (b.sira.length) { hareketBasla(d, b, b.sira.shift()); if (b.anim.startsWith("bicme") && b.hedefT < .5) b.hedefT = .5; }
@@ -274,14 +280,16 @@ const Dunya = (() => {
     b.yaw = donustur(b.yaw, yon, dt * agirDonus(b, B, yon)); b.yonuT -= dt; if (b.yonuT <= 0) { b.yonuT = 1.4 + R() * 2; b.yonu = R() < .5 ? -1 : 1; }
     const yeniFaz = b.faz < 3 && b.can < b.canMax * F.esik[b.faz - 1]; let ad = null;
     if (yeniFaz) { b.faz++; ad = b.faz === 3 ? "ulti" : "kanat"; b.ultiT = Math.max(b.ultiT, b.faz === 3 ? 0 : 9); olay(d, "fazDegisti", { faz: b.faz }); }
+    else if (b.oyuncu) { if (b.bekleT <= 0) ad = bossTus(b, K); if (ad && b.bekle[ad] !== undefined) b.bekle[ad] = A.bossOyuncu.bekle[ad]; }
     else if (b.bekleT <= 0 && Math.abs(aciFark(b.yaw, yon)) < .6) { if (b.ultiT <= 0) ad = "ulti"; else if (u < 5.5 || R() < dt * 1.8) ad = hamleSec(d, b, B, u); }
     else if (b.karsi && b.ultiT > 0) ad = b.karsi; // alışkanlığa karşı hamle
     else if (b.baski > B.baski.oran + B.baski.kisi * (d.kisiler.length - 1) && b.ultiT > 0 && d.zaman - b.baskiZ > B.baski.ara) b.baskiZ = d.zaman, ad = b.faz > 1 && R() < .4 ? "suzul" : "kanat"; // üstüne çok gelinince beklemez
-    if (!ad && (ortaBasla(d, b) || kacBasla(d, b, B, L))) return;
-    if (!yeniFaz && b.avT <= 0 && b.bekleT <= 0 && b.ultiT > 0 && !b.karsi && avBasla(d, b, B, L)) return;
+    if (!b.oyuncu && !ad && (ortaBasla(d, b) || kacBasla(d, b, B, L))) return;
+    if (!b.oyuncu && !yeniFaz && b.avT <= 0 && b.bekleT <= 0 && b.ultiT > 0 && !b.karsi && avBasla(d, b, B, L)) return;
     if (ad) { b.baski = 0; if (ad === b.karsi) b.karsi = ""; const m = B.hamle[ad]; if (m.bekleme) b.ultiT = m.bekleme[b.faz - 1] + R() * 4; b.hamle = ad; b.yorgun += m.yorgun; b.sira = [...m.sira[b.faz - 1]]; hareketBasla(d, b, b.sira.shift()); return; }
-    const ileri = u > B.yakin + .4 ? B.hiz * (u > 14 ? 2.2 : u > 8 ? 1.6 : 1) : u < B.yakin - .9 ? -1.2 : 0, yan = u < 8 ? 1.15 * b.yonu : 0, c = Math.cos(yon), s = Math.sin(yon), y_ = 1 - Math.exp(-dt * 2.2); b.hx += ((c * ileri - s * yan) * hz - b.hx) * y_; b.hy += ((s * ileri + c * yan) * hz - b.hy) * y_;
-    { const O = A.orta, k = kenarda(d, b), { alan } = yer[d.arena]; if (k > O.sinir) { const q = Math.atan2(-b.y, alan.mx - b.x), g = (k - O.sinir) * O.cek * y_; b.hx += Math.cos(q) * g; b.hy += Math.sin(q) * g; } }
+    const onceHx = b.hx, onceHy = b.hy, ileri = u > B.yakin + .4 ? B.hiz * (u > 14 ? 2.2 : u > 8 ? 1.6 : 1) : u < B.yakin - .9 ? -1.2 : 0, yan = u < 8 ? 1.15 * b.yonu : 0, c = Math.cos(yon), s = Math.sin(yon), y_ = 1 - Math.exp(-dt * 2.2); b.hx += ((c * ileri - s * yan) * hz - b.hx) * y_; b.hy += ((s * ileri + c * yan) * hz - b.hy) * y_;
+    if (b.oyuncu) { const g = Math.hypot(K.x, K.y), hiz = g > .1 ? (K.kos ? A.bossOyuncu.kos : A.bossOyuncu.yuru) / Math.max(1, g) : 0, p = 1 - Math.exp(-dt * 6); b.hx = onceHx + (K.x * hiz - onceHx) * p; b.hy = onceHy + (K.y * hiz - onceHy) * p; }
+    else { const O = A.orta, k = kenarda(d, b), { alan } = yer[d.arena]; if (k > O.sinir) { const q = Math.atan2(-b.y, alan.mx - b.x), g = (k - O.sinir) * O.cek * y_; b.hx += Math.cos(q) * g; b.hy += Math.sin(q) * g; } }
     b.x += b.hx * dt; b.y += b.hy * dt; const v = Math.hypot(b.hx, b.hy), an = b.hx * c + b.hy * s > (b.anim === "walk" ? 1 : 1.8) ? "walk" : "idle"; if (b.anim !== an) { b.anim = an; b.kare = b.kare % 8; } b.kare += dt * (6 + v * .7); bossSinir(d, b);
   }
   // Ay orağı: hedefin iki yanından kavis çizerek gelir, siper durdurur, her oyuncuya bir kez değer
@@ -302,21 +310,21 @@ const Dunya = (() => {
     const U = B.uzak, i = (b.faz || 1) - 1; if (!U || b.durum === "sersem" || b.durum === "yerde" || b.gizli || b.durum === "saldiri" && b.anim.startsWith("ulti")) return; // boss'un büyük anlarında güve gelmez
     for (const k of L) {
       if (d.zaman - k.avZ < 4) continue; // boss zaten onun peşinde: güve eklenmez
-      k.uzakT = uzaklik(b, k) > U.mesafe || k.z > 1 ? k.uzakT + dt : Math.max(0, k.uzakT - dt * 1.5); if (k.uzakT < (U.bekle[i] ?? U.bekle[0])) continue; const yer_ = U.sayi ? Math.min(U.sayi[i], U.enCok - guveler(d).length) : 0; if (U.sayi && yer_ <= 0) continue; k.uzakT = 0; // havada yer açılınca gelir
+      k.uzakT = uzaklik(b, k) > U.mesafe || k.z > 1 ? k.uzakT + dt : Math.max(0, k.uzakT - dt * 1.5); if (k.uzakT < (U.bekle[i] ?? U.bekle[0])) continue; const yer_ = U.sayi ? Math.min(U.sayi[i], U.enCok + Math.max(0, d.kisiler.length - 4) * 2 - guveler(d).length) : 0; if (U.sayi && yer_ <= 0) continue; k.uzakT = 0; // havada yer açılınca gelir
       if (!U.sayi) { d.bolge.push({ x: k.x, y: k.y, r: U.yaricap, o: 0, sure: U.sure, h: U.hasar }); continue; }
       const q = Math.atan2(k.y - b.y, k.x - b.x); for (let j = 0; j < yer_; j++) { const s = j % 2 ? -1 : 1, x = b.x + Math.cos(b.yaw + s * 1.57) * 1.5, y = b.y + Math.sin(b.yaw + s * 1.57) * 1.5, yon = q + s * (.5 + .35 * Math.floor(j / 2)); d.orak.push({ no: d.sayac++, tur: "guve", hedef: k.no, x, y, yon, hiz: U.hiz * (1 - .12 * j), don: U.donus, omur: U.omur, bukme: 0, h: U.hasar, vurdu: 0, on: [x, y, yon] }); } olay(d, "guveAtildi", { no: k.no });
     }
   }
   const guveler = (d) => d.orak.filter((m) => m.tur === "guve");
   function guveOldur(d, m, no) { d.orak = d.orak.filter((x) => x !== m); olay(d, "guveOldu", { no, x: m.x, y: m.y }); }
-  function bossAdim(d, dt) {
+  function bossAdim(d, dt, K) {
     const b = d.boss, B = ayar(b), R = () => rastgele(d); b.korumaT = Math.max(0, b.korumaT - dt); b.denge = Math.max(0, b.denge - dt * .02); b.x += b.itme[0] * dt; b.y += b.itme[1] * dt; b.itme = b.itme.map((q) => q * Math.exp(-dt * 4)); bossSinir(d, b);
     if (b.yanma.sure > 0 && b.durum !== "oldu") { const y = b.yanma; y.sure -= dt; y.t -= dt; if (y.t <= 0) { y.t += .5; bossaVur(d, d.kisiler[y.no], y.hasar, { tur: "yanma" }); } }
     if (b.durum === "oldu") { b.kare = Math.min(b.anim === "yerde" ? 8 : 4, b.kare + dt * 10); return; }
     for (const k of d.kisiler) k.tehdit *= 1 - dt / 12; const L = yasayan(d); if (!d.savas || !L.length) { b.durum = "serbest"; b.gizli = false; b.sira = []; b.tehlike = 9; b.anim = "idle"; b.kare += dt * 7; return; }
     if (b.durum === "sersem") { b.sure -= dt; b.kare = b.anim === "yerde" ? yerdeKare(b) : Math.min(4, b.kare + dt * 9); if (b.sure <= 0) { b.durum = "serbest"; b.bekleT = .7; } return; }
     if (b.durum === "kay") return kacAdim(d, b, B, dt);
-    uzakBaski(d, b, B, L, dt); if (B.hamle) return hamleAdim(d, b, B, L, dt);
+    uzakBaski(d, b, B, L, dt); if (B.hamle) return hamleAdim(d, b, B, L, dt, K || { x: 0, y: 0 });
     if (!b.ofke && b.can < b.canMax * B.ofkeEsik) { b.ofke = true; b.ultiT = 0; olay(d, "ofke"); } const ofke = b.ofke;
     b.hedefT -= dt; b.ultiT -= dt; b.bekleT -= dt; if (b.hedefT <= 0 || !L.some((k) => k.no === b.hedef)) bossHedefSec(d, L);
     const h = d.kisiler[b.hedef], u = uzaklik(b, h), yon = Math.atan2(h.y - b.y, h.x - b.x);
@@ -359,8 +367,8 @@ const Dunya = (() => {
   function adim(d, komutlar = []) {
     const dt = ADIM, kapi = d.kapi; d.olay = []; hatirla(d); d.zaman += dt; if (d.sonuc) d.sonucT += dt;
     for (const v of d.kisiler) kisiAdim(d, v, v.bot ? botKomut(d, v, dt) : komutlar[v.no] || { x: 0, y: 0 }, dt);
-    d.kubbe = d.kubbe.filter((q) => kubbeAdim(d, q, dt)); d.yarik = d.yarik.filter((y) => yarikAdim(d, y, dt)); bossAdim(d, dt); d.orak = d.orak.filter((m) => orakAdim(d, m, dt)); if (kapi.acik) kapi.t += dt;
-    if (kapi.acik && !d.savas && !d.sonuc && d.kisiler.some((k) => k.insan && k.x > -12.6)) { d.savas = true; d.kisiler.forEach((k, i) => { if (k.x < KAPI + 2.6) { k.x = -13.4; k.y = [2, -2, 0, 3][i % 4]; } }); olay(d, "savasBasladi"); }
+    d.kubbe = d.kubbe.filter((q) => kubbeAdim(d, q, dt)); d.yarik = d.yarik.filter((y) => yarikAdim(d, y, dt)); bossAdim(d, dt, komutlar.boss); d.orak = d.orak.filter((m) => orakAdim(d, m, dt)); if (kapi.acik) kapi.t += dt;
+    if (kapi.acik && !d.savas && !d.sonuc && d.kisiler.some((k) => (k.insan || d.boss.oyuncu) && k.x > -12.6)) { d.savas = true; d.kisiler.forEach((k, i) => { if (k.x < KAPI + 2.6) { k.x = -13.4; k.y = [2, -2, 0, 3][i % 4] * (i > 3 ? -1.5 : 1); } }); olay(d, "savasBasladi"); }
     d.mermi = d.mermi.filter((m) => mermiAdim(d, m, dt)); d.bolge = d.bolge.filter((b) => bolgeAdim(d, b, dt)); return d.olay;
   }
   return { ADIM, karakterTanit, arenaTanit, ayar, kur, adim, bossVar, duzMu, vucut, silahlar, yukOran, guveler, zemin: yerZ, yuksek: (d) => yer[d.arena].yuksek, alan: (d) => yer[d.arena].alan };

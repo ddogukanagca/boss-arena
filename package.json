@@ -1,0 +1,16 @@
+{
+  "name": "boss-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D piksel boss arenası: oda sunucusu",
+  "scripts": {
+    "start": "node ag/sunucu.js",
+    "test": "node test.js && node ag/test.js"
+  },
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "dependencies": {
+    "ws": "8.23.2"
+  }
+}

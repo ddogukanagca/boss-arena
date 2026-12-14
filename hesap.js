@@ -70,8 +70,8 @@ const Hesap = (() => {
   function takimDenge(A, roller, insan = 1) {
     const G = A.takimGuc, n = roller.length, vur = roller.map((r) => G.vur[r] ?? G.hedef), hedef = G.hedef * n, eksik = hedef - vur.reduce((t, x) => t + x, 0), botlu = n > insan, dolduran = (i) => !botlu || i >= insan, pay = vur.reduce((t, x, i) => t + (dolduran(i) ? x : 0), 0), kat = kis(1 + eksik / pay, 1, G.enCok);
     const K = vur.map((x, i) => dolduran(i) ? kat : 1), toplam = vur.reduce((t, x, i) => t + x * K[i], 0);
-    const N = Math.min(n, G.etki.length) - 1, yakin = roller.filter((r) => A.roller[r].attack.menzil).length, sifa = roller.some((r) => A.roller[r].skill.sifa || A.roller[r].ulti.sifa),
-      ham = Math.max(.45, Math.exp(n === 1 ? G.tek[roller[0]] ?? 0 : roller.reduce((t, r) => t + (G.dayan[r] ?? 0), 0) * G.etki[N] + G.yakinCift[N] * yakin * (yakin - 1) / 2 + (sifa ? 0 : G.sifasiz[N]) + (yakin ? 0 : G.yakinsiz[N]))), hasar = Math.min(ham, G.enHasar[N]); // sınırı aşan dayanıklılık hasara değil boss'un canına gider: kimse tek vuruşta ölmez
+    const N = Math.min(n, G.etki.length) - 1, kalabalik = Math.max(1, n / 4), yakin = roller.filter((r) => A.roller[r].attack.menzil).length, sifa = roller.some((r) => A.roller[r].skill.sifa || A.roller[r].ulti.sifa),
+      ham = Math.max(.45, Math.exp(n === 1 ? G.tek[roller[0]] ?? 0 : roller.reduce((t, r) => t + (G.dayan[r] ?? 0), 0) * G.etki[N] / kalabalik + G.yakinCift[N] * yakin * (yakin - 1) / 2 / kalabalik ** 2 + (sifa ? 0 : G.sifasiz[N]) + (yakin ? 0 : G.yakinsiz[N]))), hasar = Math.min(ham, G.enHasar[N]); // sınırı aşan dayanıklılık hasara değil boss'un canına gider: kimse tek vuruşta ölmez
     return { vur: K, bot: botlu ? kat : 1, can: toplam / hedef * (ham / hasar) ** G.tasma, hasar };
   }
   // Menüde takımın altında yazan kısa denge notu: oyunun bu takıma göre neyi değiştirdiğini söyler

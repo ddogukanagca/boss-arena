@@ -52,7 +52,8 @@ const Sahne = (() => {
   const isik = (x, y, z, c, g) => [x, y, z, ...c, g], bossIsik = () => kar(G.r, [1, 1, 1], .25);
 
   // ---- 1. Menü: takım bir çemberde boss'a bakar; sahne sürüklenerek çevrilir
-  const MERKEZ = [-1.2, 0], CEMBER = 2.15, ACI = [207, 153, 92, 268].map((a) => a * Math.PI / 180), yer = (i) => [MERKEZ[0] + Math.cos(ACI[i]) * CEMBER, MERKEZ[1] + Math.sin(ACI[i]) * CEMBER];
+  const MERKEZ = [-1.2, 0], CEMBER = 2.15, ACI = [207, 153, 92, 268].map((a) => a * Math.PI / 180), ACI8 = [200, 160, 122, 238, 88, 272, 56, 304].map((a) => a * Math.PI / 180); // dörtten kalabalıkta çember açılır, boss'un önü boş kalır
+  const cember = () => CEMBER + Math.max(0, st.yer.length - 4) * .2, yer = (i) => { const a = (st.yer.length > 4 ? ACI8 : ACI)[i], r = cember(); return [MERKEZ[0] + Math.cos(a) * r, MERKEZ[1] + Math.sin(a) * r]; };
   const bakis = { yon: 0, egim: 0, hiz: 0, tut: false };
   const BOSSX = 6.6;
   // Giriş ekranı menüyle aynı sahnedir; "Tek oyna" deyince kamera takımın arkasına süzülür. giris.v: 1 açılış bakışı, 0 menü
@@ -60,12 +61,12 @@ const Sahne = (() => {
   function menu(z, goz, dt) {
     if (!bakis.tut) { bakis.yon += bakis.hiz * dt; bakis.hiz *= Math.exp(-dt * 4); }
     giris.v = giris.hedef > giris.v ? Math.min(giris.hedef, giris.v + dt / 1.1) : Math.max(giris.hedef, giris.v - dt / 1.1); const G1 = giris.v * giris.v * (3 - 2 * giris.v), ar = (m, g) => m + (g - m) * G1;
-    const a = bakis.yon + Math.sin(z * .25) * ar(.012, .05), e = ar(.13, .02) + bakis.egim, uz = ar(6.6, 9.4), p = [MERKEZ[0] - Math.cos(a) * uz * Math.cos(e), MERKEZ[1] - Math.sin(a) * uz * Math.cos(e), .80 + uz * Math.sin(e)], kay = ar(innerWidth > 760 ? .29 : 0, 0), b = a + kay, dik = ar(.17, .11) - bakis.egim * 1.05; // kay: soldaki menüye yer açar
+    const a = bakis.yon + Math.sin(z * .25) * ar(.012, .05), e = ar(.13 + Math.max(0, st.yer.length - 4) * .035, .02) + bakis.egim, uz = ar(6.6, 9.4) + Math.max(0, st.yer.length - 4) * .32, p = [MERKEZ[0] - Math.cos(a) * uz * Math.cos(e), MERKEZ[1] - Math.sin(a) * uz * Math.cos(e), .80 + uz * Math.sin(e)], kay = ar(innerWidth > 760 ? .29 : 0, 0), b = a + kay, dik = ar(.17 - Math.max(0, st.yer.length - 4) * .05, .11) - bakis.egim * 1.05; // kay: soldaki menüye yer açar
     kamera(p, [p[0] + Math.cos(b) * 10, p[1] + Math.sin(b) * 10, p[2] + dik * 10], ar(52, 50));
     const L = boss("idle", z * 6, [BOSSX, 0, G.yuzer + (G.yuzer ? .15 * Math.sin(z * 1.1) : 0)], Math.PI, goz, { kenar: .9 }); st.yer.forEach((id, i) => { if (!id) return; const [x, y] = yer(i); L.push(kisi(id, "idle", z * 8 + i * 2.3, [x, y, .06], Math.atan2(-y, BOSSX - x), { kenar: i ? .7 : 1.1 })); });
     const ek = () => {
       const A = [26, 0, 13]; gok(A, 9.4, z); parcalar(z, 24, [3, -1, .5], [11, 0, 8], 7);
-      const c = kar(G.r, G.c, .3), [mx, my] = MERKEZ; Motor.halka(mx, my, .05, CEMBER - .05, CEMBER + .05, c, 0, TAU, 64, .35); Motor.halka(mx, my, .05, CEMBER + .85, CEMBER + .92, c, 0, TAU, 64, .2); for (let i = 0; i < 24; i++) { const q = i * TAU / 24 + z * .03; Motor.halka(mx, my, .05, CEMBER + .97, CEMBER + (i % 6 ? 1.08 : 1.28), c, q - .02, q + .02, 1, .25); }
+      const c = kar(G.r, G.c, .3), [mx, my] = MERKEZ, CEMBER = cember(); Motor.halka(mx, my, .05, CEMBER - .05, CEMBER + .05, c, 0, TAU, 64, .35); Motor.halka(mx, my, .05, CEMBER + .85, CEMBER + .92, c, 0, TAU, 64, .2); for (let i = 0; i < 24; i++) { const q = i * TAU / 24 + z * .03; Motor.halka(mx, my, .05, CEMBER + .97, CEMBER + (i % 6 ? 1.08 : 1.28), c, q - .02, q + .02, 1, .25); }
       st.yer.forEach((id, i) => { const [x, y] = yer(i), k = id ? hex(kadro(id).renk) : [.45, .45, .55]; Motor.halka(x, y, .06, .62, .74, k, 0, TAU, 28, .5); if (id) Motor.halka(x, y, .055, 0, .62, koyu(k, .28), 0, TAU, 28, .1); else for (let j = 0; j < 8; j++) Motor.halka(x, y, .06, .30, .36, k, j * TAU / 8 + z * .3, j * TAU / 8 + .4 + z * .3, 3, .3); });
       const q = Math.atan2(0 - MERKEZ[1], BOSSX - MERKEZ[0]); Motor.dortgen([mx + CEMBER + 1.3, .22, .05], [mx + CEMBER + 1.3, -.22, .05], [mx + CEMBER + 1.85, 0, .05], [mx + CEMBER + 1.85, 0, .05], c, .4);
     };
@@ -76,21 +77,21 @@ const Sahne = (() => {
   function gokYeri(yatay, dikey, yari) { const ah = VERI["arena_" + kadro(st.boss).arena].h, al = Hesap.arenaBuyut(ah, Hesap.haritaKat(AYAR, ah, (st.takim || st.yer.filter(Boolean)).length)).alan, k = Math.min(36, al.mx + al.r - 2.2 - KAM.goz[0]), e = k / KAM.f[0]; return [KAM.goz.map((v, i) => v + (KAM.f[i] + KAM.s[i] * yatay + KAM.u[i] * dikey) * e), yari * e]; }
 
   // ---- 2. Zafer: gök dolar, takım hasarı kadar yüksek taşların üstünde
-  const SIRA = { 1: [0], 2: [1.5, -1.5], 3: [0, 2.4, -2.4], 4: [1.5, -1.5, 4.1, -4.1] };
+  const SIRA = { 1: [0], 2: [1.5, -1.5], 3: [0, 2.4, -2.4], 4: [1.5, -1.5, 4.1, -4.1] }, sira = (n) => Array.from({ length: n }, (_, i) => n < 5 ? [0, SIRA[n][i]] : i < 4 ? [0, SIRA[4][i]] : [2.5, [0, 2.9, -2.9, 5.8][i - 4]]); // [derinlik, yan]: beşinciden sonrası arka sırada
   function tas(x, y, h, w, der, c) { const a = y + w, b = y - w, X = x - der, Y = x + der; Motor.dortgen([X, a, 0], [X, b, 0], [X, b, h], [X, a, h], koyu(c, .62), 0); Motor.dortgen([X, a, h], [X, b, h], [Y, b, h], [Y, a, h], c, .02); Motor.dortgen([X - .01, a, h - .07], [X - .01, b, h - .07], [X - .01, b, h], [X - .01, a, h], koyu(c, 1.35), .05); for (const s of [-1, 1]) { const u = y + w * s; Motor.dortgen([X, u, 0], [Y, u, 0], [Y, u, h], [X, u, h], koyu(c, .4), 0); } for (let z = .42; z < h - .12; z += .42) Motor.dortgen([X - .01, a, z], [X - .01, b, z], [X - .01, b, z + .035], [X - .01, a, z + .035], koyu(c, .42), 0); }
   const boylar = (g) => { const K = st.ozet.kisiler, en = Math.max(...K.map((k) => k.pay)) || 1; return K.map((k, i) => .22 + 1.0 * k.pay / en * yumusak(g - .25 - i * .12)); };
   function zafer(z, goz, dt, g) {
-    const Y = SIRA[st.takim.length], H = boylar(g); kamera([-11, Math.sin(z * .22) * .2, 2.3], [0, 0, 3.6], 47, 1.75); const yerde = VERI[st.boss].h.A.yerde;
-    const L = st.takim.map((id, i) => kisi(id, "idle", z * 8 + i * 2.3, [0, Y[i], H[i]], Math.PI - Y[i] * .06, { kenar: i === st.ozet.no ? 1.1 : .7 })); L.push(...boss(yerde ? "yerde" : "darbe", yerde ? 10 : 4, [6, 0, 0], Math.PI, goz, { erime: .42 + .05 * Math.sin(z) }));
-    const [A, r] = gokYeri(0, .185, .215 * yumusak(.35 + g * .5)), ek = () => { gok(A, r, z); st.takim.forEach((id, i) => { tas(0, Y[i], H[i], .86, .75, kar([.30, .29, .38], G.r, .10)); const c = hex(kadro(id).renk); Motor.dortgen([-.77, Y[i] + .86, 0], [-.77, Y[i] - .86, 0], [-.77, Y[i] - .86, .06], [-.77, Y[i] + .86, .06], c, .5); }); parcalar(z, 32, [5, 0, 1], [14, 0, 9], 6); };
+    const YX = sira(st.takim.length), Y = YX.map((q) => q[1]), X = YX.map((q) => q[0]), H = boylar(g).map((h, i) => h + (X[i] ? 1.1 : 0)); kamera([-11, Math.sin(z * .22) * .2, 2.3], [0, 0, 3.6], 47, 1.75); const yerde = VERI[st.boss].h.A.yerde;
+    const L = st.takim.map((id, i) => kisi(id, "idle", z * 8 + i * 2.3, [X[i], Y[i], H[i]], Math.PI - Y[i] * .06, { kenar: i === st.ozet.no ? 1.1 : .7 })); L.push(...boss(yerde ? "yerde" : "darbe", yerde ? 10 : 4, [6, 0, 0], Math.PI, goz, { erime: .42 + .05 * Math.sin(z) }));
+    const [A, r] = gokYeri(0, .185, .215 * yumusak(.35 + g * .5)), ek = () => { gok(A, r, z); st.takim.forEach((id, i) => { tas(X[i], Y[i], H[i], .86, .75, kar([.30, .29, .38], G.r, .10)); const c = hex(kadro(id).renk); const x = X[i] - .77; Motor.dortgen([x, Y[i] + .86, 0], [x, Y[i] - .86, 0], [x, Y[i] - .86, .06], [x, Y[i] + .86, .06], c, .5); }); parcalar(z, 32, [5, 0, 1], [14, 0, 9], 6); };
     return { kisiL: L, ek, gok: [A, r], isiklar: [isik(-3, 2.6, 3.4, [1, .95, .9], 110), isik(-3, -2.6, 3.4, [.95, .95, 1], 110), isik(5, 0, 3, bossIsik(), 110)] };
   }
 
   // ---- 3. Yenilgi: gök kararır, yanan yay boss'un kalan canı; takım yerde, boss ayakta
-  const DUSUS = [[.2, 1.2], [-.3, -.4], [.6, 2.3], [-.2, -1.5]]; // [öne arkaya kayma, dönüş]
+  const DUSUS = [[.2, 1.2], [-.3, -.4], [.6, 2.3], [-.2, -1.5], [.1, .6], [-.1, 2.8], [.2, -.9], [0, 1.9]]; // [öne arkaya kayma, dönüş]
   function yenilgi(z, goz, dt, g) {
-    const n = st.takim.length, Y = SIRA[n]; kamera([-9.5, Math.sin(z * .2) * .15, 1.5], [0, 0, 2.75], 48, 1.7);
-    const L = st.takim.map((id, i) => kisi(id, "darbe", 3, [.3 + DUSUS[i][0], Y[i] - .5, 0], DUSUS[i][1], { yatik: true, kenar: i === st.ozet.no ? .8 : .45 })); L.push(...boss("idle", z * 6, [2.6, 4.5, G.yuzer * .35 + .1 * Math.sin(z * 1.1) * (G.yuzer ? 1 : 0)], Math.PI + .45, goz, { kenar: 1, renk: "#ff5468" }));
+    const n = st.takim.length, YX = sira(n), Y = YX.map((q) => q[1]); kamera([-9.5, Math.sin(z * .2) * .15, 1.5], [0, 0, 2.75], 48, 1.7);
+    const L = st.takim.map((id, i) => kisi(id, "darbe", 3, [.3 + DUSUS[i][0] + YX[i][0], Y[i] - .5, 0], DUSUS[i][1], { yatik: true, kenar: i === st.ozet.no ? .8 : .45 })); L.push(...boss("idle", z * 6, [2.6, 4.5, G.yuzer * .35 + .1 * Math.sin(z * 1.1) * (G.yuzer ? 1 : 0)], Math.PI + .45, goz, { kenar: 1, renk: "#ff5468" }));
     const [A, r] = gokYeri(.09, .135, .235), ek = () => {
       const k = st.ozet.kalan * yumusak((g - .2) / 1.2), e = st.eniyi; gok(A, r, z, true); halka(A, r * 1.02, r * 1.12, [.20, .13, .20], 0, TAU, .02, .25); halka(A, r * 1.01, r * 1.15, [.90, .18, .25], 0, TAU * k, .55, .35); if (AYAR.bosslar[st.boss]?.faz) for (const f of AYAR.bosslar[st.boss].faz.esik) halka(A, r * 1.0, r * 1.17, [.04, .02, .06], TAU * f - .012, TAU * f + .012, 0, .45, 2);
       if (e > 0) halka(A, r * 1.02, r * 1.22, [1, .95, 1], TAU * e - .012, TAU * e + .012, .5, .5, 2); Motor.yildiz(kutup(A, TAU * k, r * 1.08, .6), r * (.18 + .02 * Math.sin(z * 5)), [1, .75, .7], 4, .10, .4, .2); parcalar(z, 22, [2, 3, 1], [9, -5, 7], 7);
@@ -102,8 +103,9 @@ const Sahne = (() => {
   function etiketKur() {
     const E = $("etiket"), o = st.ozet; etiketler = []; E.replaceChildren(); E.hidden = false;
     const ekle = (sinif, p, html, renk, tikla) => { const e = document.createElement(tikla ? "button" : "div"); e.className = sinif; e.innerHTML = html; if (renk) e.style.setProperty("--renk", renk); if (tikla) e.onclick = () => tikla(e); E.append(e); etiketler.push({ e, p }); };
-    if (ekran === "menu") st.yer.forEach((id, i) => { const [x, y] = yer(i); ekle("ekYer" + (i ? "" : " ben") + (id ? "" : " bos"), () => [x, y, id ? 2.45 : .75], id ? `<b>${kadro(id).ad}</b><span>${i ? "Yapay zeka" : "Sen"}</span>` : "<b>Boş yer</b><span>Rol seç</span>", id ? kadro(id).renk : "#8b8799", (e) => st.yerSec?.(i, e)); });
-    else { const Y = SIRA[st.takim.length]; st.takim.forEach((id, i) => ekle("ekPay" + (i === o.no ? " ben" : ""), (g) => ekran === "zafer" ? [0, Y[i], boylar(g)[i] + 2.2] : [.3 + DUSUS[i][0], Y[i] - .5, .85], `<b>%${Math.round(o.kisiler[i].pay * 100)}</b><span>${kadro(id).ad}${i === o.no ? " (sen)" : ""}</span>`, kadro(id).renk)); }
+    if (ekran === "menu") st.yer.forEach((id, i) => { const [x, y] = yer(i); ekle("ekYer" + (i ? "" : " ben") + (id ? "" : " bos"), () => [x, y, id ? 2.45 : .75], id ? `<b>${kadro(id).ad}</b><span>${i ? "Yapay zeka" : "Sen"}</span>` : "<b>Boş yer</b><span>Rol seç</span>", id ? kadro(id).renk : "#8b8799", (e) => st.yerSec?.(i, e)); if (st.etiket) { const e = etiketler.at(-1).e, [ad, alt, renk] = st.etiket[i]; e.querySelector("b").textContent = ad; e.querySelector("span").textContent = alt; if (renk) e.querySelector("span").style.color = renk; } });
+    if (ekran === "menu" && st.bossEtiket) { ekle("ekYer ekBoss" + (st.bossEtiket[2] ? " ben" : ""), () => [BOSSX, 0, G.yuzer + 4.5 * G.olcek * G.boy], "<b></b><span></span>", kadro(st.boss).renk, st.bossSec); const e = etiketler.at(-1).e; e.querySelector("b").textContent = st.bossEtiket[0]; e.querySelector("span").textContent = st.bossEtiket[1]; }
+    if (ekran !== "menu") { const YX = sira(st.takim.length), Y = YX.map((q) => q[1]); st.takim.forEach((id, i) => ekle("ekPay" + (i === o.no ? " ben" : ""), (g) => ekran === "zafer" ? [YX[i][0], Y[i], boylar(g)[i] + (YX[i][0] ? 1.1 : 0) + 2.2] : [.3 + DUSUS[i][0] + YX[i][0], Y[i] - .5, .85], `<b>%${Math.round(o.kisiler[i].pay * 100)}</b><span></span>`, kadro(id).renk)); E.querySelectorAll(".ekPay span").forEach((s, i) => { s.textContent = (st.adlar?.[i] || kadro(st.takim[i]).ad) + (i === o.no ? " (sen)" : ""); }); }
   }
   function etiketYaz(g) { for (const { e, p } of etiketler) { const r = Motor.ekrana(p(g)), var_ = r && r[0] > -.1 && r[0] < 1.1; e.style.visibility = var_ ? "" : "hidden"; if (var_) { e.style.left = r[0] * 100 + "%"; e.style.top = r[1] * 100 + "%"; } } }
 
