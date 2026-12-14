@@ -89,7 +89,7 @@ const AYAR = {
   bossOyuncu: { can: .9, kamera: { uzak: 9.5, yukseklik: 5, omuz: 2.5 }, yuru: 4.6, kos: 6.6, bekle: { bicme: .4, kanat: 4, orak: 4.5, suzul: 9 }, ilk: { bicme: 0, kanat: 0, orak: 1, suzul: 5 },
     tuslar: [["Sol tık", "Tırpan", "attack", "bicme"], ["Sağ tık", "Kanat şoku", "kanat", "kanat"], ["E", "Ay orakları", "skill", "orak"], ["Q", "Ölü Ay", "ulti", "ulti"], ["Boşluk", "Güve bulutu", "kacis", "suzul"]] },
   // Birlikte oynama. surum: kurallar değişince artırılır, eski sayfayla yeni sunucu konuşmaz; sunucu: internetteki adres (boşsa birlikte oynama yalnız kendi bilgisayarında çalışır)
-  ag: { surum: 1, sunucu: "", enCok: 8, anlik: 4 }, // anlik: kaç adımda bir durum yollanır (4 = saniyede 15)
+  ag: { surum: 1, sunucu: "wss://boss-arena-oda.onrender.com", enCok: 8, anlik: 4 }, // anlik: kaç adımda bir durum yollanır (4 = saniyede 15)
   // Takıma göre denge (hesap.js takimDenge). vur: rolün botla ölçülen saniyelik hasarı; hedef: kişi başı beklenen; enCok: eksik kapatılırken vuruş en çok bu kata çıkar
   // dayan: rol takımdayken boss'un hasarı ne kadar artabilir (+) ya da azalmalı (-); etki: 1, 2, 3, 4 kişide bunun gücü
   takimGuc: { hedef: 38, enCok: 1.6, vur: { savasci: 72, tank: 32, suikastci: 49, nisanci: 34, buyucu: 35, sifaci: 13, cagirici: 32, kesis: 40, simyaci: 24, ozan: 17 },
