@@ -25,13 +25,31 @@ const AYAR = {
       attack: { hasar: 17, kare: [2.6], menzil: 2.7, iptal: 1.2, pay: .3 }, attack2: { hasar: 17, kare: [2.4], menzil: 2.7, iptal: 1.2, pay: .3 }, attack3: { hasar: 22, kare: [4.4, 5], menzil: 3, pay: .55 },
       skill: { acik: "Boss'un arkasına ışınlan, sapla", hasar: 85, kare: [6.2], menzil: 3.6, pay: .4, bekleme: 6, gizli: [2.4, 4.1], isinlan: 11 },
       ulti: { acik: "Kaybol, her yandan 8 kesik at", hasar: 18, sonHasar: 90, kare: [4, 5, 6, 7, 8, 9, 10, 11, 13.2], menzil: 4, pay: .9, bekleme: 22, gizli: [3, 12.2], yakala: 9 } },
-    nisanci: { can: 85, attack: { hasar: 30, kare: [5.4], uzak: 26 }, skill: { acik: "Dört oku birden at", hasar: 24, kare: [6.2, 6.5, 6.8, 7.1], uzak: 26, bekleme: 6 }, ulti: { acik: "Boss'un üstüne ok yağdır", hasar: 48, kare: [11, 12, 13, 14, 15], alan: 16, bekleme: 22 } },
-    buyucu: { can: 75, attack: { hasar: 32, kare: [5], uzak: 22 }, skill: { acik: "Boss'un altından buz çıkar", hasar: 42, kare: [6.5, 7.6], alan: 14, bekleme: 7 }, ulti: { acik: "Tek büyük patlama", hasar: 230, kare: [11.6], alan: 16, bekleme: 24 } },
-    sifaci: { can: 85, attack: { hasar: 24, kare: [5], uzak: 22 }, skill: { acik: "Yakındaki takımı iyileştir", sifa: 18, kare: [6], bekleme: 9 }, ulti: { acik: "Takımı iyileştir, düşeni kaldır", sifa: 40, kaldir: true, kare: [10.5], bekleme: 28 } },
-    cagirici: { can: 85, attack: { hasar: 27, kare: [5], uzak: 22 }, skill: { acik: "Ruhlar boss'a üç kez vurur", hasar: 34, kare: [7, 9, 11], alan: 14, bekleme: 8 }, ulti: { acik: "Büyük ruhu çağır, üç vuruş", hasar: 72, kare: [11.5, 13, 14.5], alan: 15, bekleme: 24 } },
-    kesis: { hiz: 5.8, attack: { hasar: 18, kare: [2.9, 5.5], menzil: 2.7 }, skill: { acik: "Dört hızlı darbe", hasar: 26, kare: [4.5, 6, 7.4, 9], menzil: 3.3, bekleme: 6 }, ulti: { acik: "Altı darbelik seri", hasar: 30, kare: [7, 8, 9, 10, 11, 13.5], menzil: 3.8, bekleme: 22 } },
-    simyaci: { can: 90, attack: { hasar: 29, kare: [5], uzak: 18 }, skill: { acik: "Önünü üç kez alevle yak", hasar: 30, kare: [6, 8, 10], menzil: 4.6, bekleme: 7 }, ulti: { acik: "Boss'un altında üç patlama", hasar: 70, kare: [10, 12, 14], alan: 15, bekleme: 24 } },
-    ozan: { can: 90, attack: { hasar: 24, kare: [5], uzak: 20 }, skill: { acik: "Yakına vur, takımı iyileştir", hasar: 30, sifa: 14, kare: [6, 9], menzil: 5, bekleme: 8 }, ulti: { acik: "İki büyük dalga ve iyileştirme", hasar: 60, sifa: 25, kare: [10, 13], uzak: 24, bekleme: 24 } },
+    // ok: kaç ok birden; gergin: yüklenmiş tek ok { hasar, hiz: kat, goz: kanat gözüne gelirse kat }; atarkenHiz: düz vuruşta yürüme hızı; zipkin: { sure: saplı kaldığı saniye, hiz: uçuşu, cekis: çekilme hızı }
+    nisanci: { kacisTur: "sicrama", kacisHiz: 12.5, kacisSure: .46, kacisBekleme: .8, dokunulmaz: .36, kacisAcik: "Geri sıçrama: yüzü nişanda kalır, geriye atlar", yukKare: [4, 3.6, 5.2], atarkenHiz: 2.4, can: 85, kombo: ["attack", "attack2", "attack3"], gergin: { hasar: 84, hiz: 1.35, goz: 1.6 },
+      attack: { hasar: 25, kare: [5], uzak: 26, ok: 1, iptal: 1.8 }, attack2: { hasar: 14, kare: [4.6], uzak: 26, ok: 2, iptal: 1.8 }, attack3: { hasar: 14, kare: [6.3], uzak: 26, ok: 3, iptal: 3 },
+      skill: { acik: "Zıpkın sapla, yeniden basınca oraya çekil", hasar: 40, kare: [6], uzak: 17, bekleme: 7, iptal: 2, zipkin: { sure: 2.5, hiz: 36, cekis: 25 } },
+      ulti: { acik: "Arenayı boydan boya geçen ejder", hasar: 0, kare: [10.2], bekleme: 22, yarik: { tip: "ejder", hasar: 230, boy: 46, en: 1.15, hiz: 19, denge: 2 } } },
+    // Aşağıdaki altı rolün yetenekleri yetenek.js'te. tip: hangisi çalışacak; gergin: yükleme tam dolunca { hasar, ... }
+    buyucu: { kacisTur: "isinlan", kacisHiz: 23, kacisSure: .24, kacisBekleme: 1, dokunulmaz: .34, kacisAcik: "Kısa ışınlanma: boss'un içinden de geçer", yukKare: [4, 3.4, 4.6], atarkenHiz: 2, can: 78, kombo: ["attack", "attack2", "attack3"], gergin: { hasar: 112 },
+      attack: { tip: "kure", hasar: 25, kare: [5], iptal: 2.2 }, attack2: { tip: "kure", hasar: 25, kare: [4.4], iptal: 2 }, attack3: { tip: "kure", hasar: 46, kare: [6], iptal: 4 },
+      skill: { tip: "ayna", acik: "Kopyanı bırakıp kay, boss ona vurursa patlar", hasar: 90, kare: [2], bekleme: 9, iptal: 1, sure: 5 },
+      ulti: { tip: "delik", acik: "Güveleri ve orakları yutan kara delik, sonra patlar", hasar: 16, sonHasar: 170, kare: [10.4], menzil: 15, bekleme: 24, sure: 2.8 } },
+    sifaci: { kacisTur: "suzul", kacisHiz: 11, kacisSure: .58, kacisBekleme: .6, dokunulmaz: .38, kacisAcik: "Süzülme: uzun ve yumuşak kaçış", yukKare: [3.8, 3.4, 4.6], atarkenHiz: 2.6, can: 90, sifaOk: 9, kombo: ["attack", "attack2", "attack3"], gergin: { hasar: 58, sifa: 20 },
+      attack: { tip: "isik", hasar: 15, kare: [4.8], iptal: 1.8 }, attack2: { tip: "isik", hasar: 15, kare: [4.4], iptal: 1.8 }, attack3: { tip: "isik", hasar: 26, kare: [6], iptal: 3.4 },
+      skill: { tip: "bag", acik: "Baktığın arkadaşına ışık bağla, sürekli can ver", can: 5, kare: [5.6], bekleme: 9, sure: 4.2 }, ulti: { acik: "Herkesi iyileştir, düşeni kaldır", sifa: 40, kaldir: true, kare: [10.5], bekleme: 28 } },
+    cagirici: { vurus: { dur: .06, sars: .18, tok: true }, kacisTur: "golge", kacisHiz: 10.5, kacisSure: .46, kacisBekleme: .9, dokunulmaz: .36, kacisAcik: "Gölge bırakma: boss kısa süre gölgene saldırır", yukKare: [4, 3.6, 5], can: 92, durus: 4, botMenzil: 6.6, kombo: ["attack", "attack2", "attack3"], gergin: { hasar: 66, ruh: 18 },
+      attack: { tip: "kirbac", hasar: 25, kare: [5], menzil: 5.6, iptal: 2.4 }, attack2: { tip: "kirbac", hasar: 27, kare: [4.6], menzil: 5.6, iptal: 2.4 }, attack3: { tip: "kirbac", hasar: 50, kare: [7], menzil: 6, denge: 1.8, iptal: 4 },
+      skill: { tip: "ruh", acik: "Ruh gönder, boss'u ısırır; yeniden bas, onunla yer değiştir", hasar: 36, vur: 13, kare: [5.6], menzil: 13, bekleme: 9, sure: 7 }, ulti: { tip: "el", acik: "Yerden çıkan el boss'u 2 saniye tutar", hasar: 135, kare: [10.4], menzil: 15, bekleme: 24, sure: 2 } },
+    kesis: { kacisTur: "yan", kacisHiz: 16.5, kacisSure: .27, kacisBekleme: .34, dokunulmaz: .25, kacisAcik: "Yan adım: kısa ama çok çabuk tazelenir", yukKare: [2, 1.8, 3.4], can: 105, hiz: 5.8, yanas: .5, kombo: ["attack", "attack2", "attack3"], akis: { enCok: 8, hiz: .065, hasar: .04, sure: 2 }, nefes: { hasar: 80, bekleme: 5 }, vurus: { dur: .05, sars: .16, tok: true },
+      attack: { hasar: 17, kare: [3], menzil: 2.7, iptal: 1.4 }, attack2: { hasar: 17, kare: [2.8], menzil: 2.7, iptal: 1.4 }, attack3: { hasar: 30, kare: [5], menzil: 2.9, denge: 2.2, iptal: 3 },
+      skill: { tip: "karsila", acik: "Doğru anda bas: vuruşu durdurup karşı vur", hasar: 95, kare: [.6], bekleme: 6, sure: .4, iade: 2 }, karsilik: { tip: "karsilik", hasar: 95, kare: [3] }, ulti: { tip: "avuc", acik: "Gökten nişan yerine dev avuç iner", hasar: 235, kare: [9.4], menzil: 15, bekleme: 22 } },
+    simyaci: { kacisTur: "dumanli", kacisHiz: 12, kacisSure: .46, kacisBekleme: .9, dokunulmaz: .36, kacisAcik: "Dumanlı kaçış: geri atlar, yerinde kısa duman kalır", yukKare: [3.8, 3.4, 4.4], atarkenHiz: 2, can: 92, asit: 4, tutusma: 15, kombo: ["attack", "attack2", "attack3"], gergin: { hasar: 84, zehir: 8 },
+      attack: { tip: "sise", hasar: 15, kare: [4.8], iptal: 2 }, attack2: { tip: "sise", hasar: 14, kare: [4.4], iptal: 2 }, attack3: { tip: "sise", hasar: 28, kare: [6], iptal: 3.6 },
+      skill: { tip: "duman", acik: "Duman: içindekileri boss hedef alamaz", kare: [5.4], bekleme: 12, sure: 3.2, yaricap: 3.4 }, ulti: { tip: "kazan", acik: "Nişan yerinde ileri yürüyen üç patlama", hasar: 66, kare: [9], menzil: 14, bekleme: 22 } },
+    ozan: { kacisTur: "kay", kacisHiz: 11, kacisSure: .44, kacisBekleme: .8, dokunulmaz: .34, kacisAcik: "Coşkulu kayış: yakındaki takım 3 saniye hızlanır", yukKare: [3.8, 3.4, 4.4], atarkenHiz: 2.8, can: 92, ritim: { an: .36, pay: .12, kat: .28 }, kombo: ["attack", "attack2", "attack3"], gergin: { hasar: 82 },
+      attack: { tip: "nota", hasar: 20, kare: [4.8], iptal: 1.6 }, attack2: { tip: "nota", hasar: 20, kare: [4.4], iptal: 1.6 }, attack3: { tip: "nota", hasar: 28, kare: [5.6], iptal: 2.4 },
+      skill: { tip: "ahenk", acik: "Üç halka: boss'a vurur, yakındaki takımı iyileştirir", hasar: 26, sifa: 8, kare: [5.8], yaricap: 6.2, bekleme: 8 }, ulti: { tip: "ninni", acik: "Boss'u uyutur, 2,5 saniye yere iner", hasar: 70, kare: [10.8], bekleme: 26, sure: 2.5 } },
   },
   // uzak: öteki boss'lar uzakta duran oyuncunun altına patlama bırakır (mesafe, kaç saniyede bir)
   boss: { uzak: { mesafe: 7, bekle: [3.2], yaricap: 1.7, sure: .95, hasar: 20 }, can: 7000, denge: 1150, hiz: 2.7, donus: 2.6, yaricap: 1.35, yakin: 3.6, kenar: 4.4, ofkeEsik: .5,
@@ -89,15 +107,15 @@ const AYAR = {
   bossOyuncu: { can: .9, kamera: { uzak: 9.5, yukseklik: 5, omuz: 2.5 }, yuru: 4.6, kos: 6.6, bekle: { bicme: .4, kanat: 4, orak: 4.5, suzul: 9 }, ilk: { bicme: 0, kanat: 0, orak: 1, suzul: 5 },
     tuslar: [["Sol tık", "Tırpan", "attack", "bicme"], ["Sağ tık", "Kanat şoku", "kanat", "kanat"], ["E", "Ay orakları", "skill", "orak"], ["Q", "Ölü Ay", "ulti", "ulti"], ["Boşluk", "Güve bulutu", "kacis", "suzul"]] },
   // Birlikte oynama. surum: kurallar değişince artırılır, eski sayfayla yeni sunucu konuşmaz; sunucu: internetteki adres (boşsa birlikte oynama yalnız kendi bilgisayarında çalışır)
-  ag: { surum: 1, sunucu: "wss://boss-arena-oda.onrender.com", enCok: 8, anlik: 4 }, // anlik: kaç adımda bir durum yollanır (4 = saniyede 15)
+  ag: { surum: 2, sunucu: "wss://boss-arena-oda.onrender.com", enCok: 8, anlik: 4 }, // anlik: kaç adımda bir durum yollanır (4 = saniyede 15)
   // Takıma göre denge (hesap.js takimDenge). vur: rolün botla ölçülen saniyelik hasarı; hedef: kişi başı beklenen; enCok: eksik kapatılırken vuruş en çok bu kata çıkar
   // dayan: rol takımdayken boss'un hasarı ne kadar artabilir (+) ya da azalmalı (-); etki: 1, 2, 3, 4 kişide bunun gücü
-  takimGuc: { hedef: 38, enCok: 1.6, vur: { savasci: 72, tank: 32, suikastci: 49, nisanci: 34, buyucu: 35, sifaci: 13, cagirici: 32, kesis: 40, simyaci: 24, ozan: 17 },
+  takimGuc: { hedef: 38, enCok: 1.6, vur: { savasci: 72, tank: 32, suikastci: 49, nisanci: 45, buyucu: 45, sifaci: 20, cagirici: 41, kesis: 52, simyaci: 42, ozan: 33 },
     // tek: yalnız oynarken aynı değer; enHasar: boss'un hasarı en çok bu kata çıkar, fazlası 'tasma' üssüyle canına eklenir; olagan: o kişi sayısında sıradan takımın hasar katı (yalnız menü notu için). Bot maçlarından hesaplandı (2026-12-14)
-    dayan: { savasci: 0, tank: .4, suikastci: -.05, nisanci: -.17, buyucu: -.22, sifaci: .2, cagirici: -.16, kesis: .05, simyaci: -.1, ozan: .42 }, etki: [1, .8, 1, .65],
+    dayan: { savasci: 0, tank: .4, suikastci: .1, nisanci: -.05, buyucu: .1, sifaci: .35, cagirici: .35, kesis: .2, simyaci: .2, ozan: .5 }, etki: [1, .8, 1, .65],
     // takımın yapısı (1, 2, 3, 4 kişide): her yakın dövüşçü çifti aynı vuruşu birlikte yer; iyileştiren yoksa; önde kimse yoksa
     yakinCift: [0, -.45, -.19, -.09], sifasiz: [0, -.62, -.56, -.45], yakinsiz: [0, -.39, -.23, -.09],
-    tek: { savasci: -.38, tank: .4, suikastci: -.77, nisanci: -.23, buyucu: -.38, sifaci: .8, cagirici: -.25, kesis: -.46, simyaci: 0, ozan: 1.1 }, enHasar: [1.5, 1.25, 1.25, 1.25], olagan: [1, .65, .95, 1.17], tasma: .7 },
+    tek: { savasci: -.38, tank: .4, suikastci: -.77, nisanci: -.23, buyucu: -.38, sifaci: .8, cagirici: -.6, kesis: -.46, simyaci: -.25, ozan: .8 }, enHasar: [1.5, 1.3, 1.35, 1.4], olagan: [1, .65, .95, 1.17], tasma: .7 },
   // Zorluk. Hepsi çarpandır ve kişi sayısı katlarından (bosslar.*.takim) ayrı işler: ikisi çarpılır.
   // can, hasar: boss'un; hiz: hareketleri; uyari: vuruştan önceki hazırlığın hızı (küçük = daha çok kaçma zamanı); bekle: saldırılar arası; isaret: yerde silik uyarı çizgisi
   // alis: boss'un tekrara alışması { esik: aynı saldırı kaç kez üst üste, direnc: o saldırıdan ne kadar az hasar }; kac: kaçma { enCok: 15 sn'de kaç kez }
@@ -115,8 +133,8 @@ const AYAR = {
   orta: { sinir: .36, cek: 6, kay: .55, ara: 7, yol: 9 },
   // Kaçma: saldırı aralarında yana ya da geriye kayar. yol: birim, sure: saniye, durak: ardından bekleyiş, yorgun: yere inmeye ne kadar yaklaştırır, yakin: bu kadar yakında oyuncu varsa, baski: son saniyelerde bu oranda hasar yediyse
   kacma: { yol: 5.5, sure: .5, durak: .4, yorgun: 1, pencere: 15, yakin: 4.2, baski: .012 },
-  // Nişan. yardim: düz vuruş nişangâha kaç derece yakınsa boss'a döner; okPay: okun boss'a değme payı; okHiz: birim/sn
-  nisan: { yardim: 3, okPay: .15, okHiz: 26, uzak: 26 },
+  // Nişan. yelpaze: birden çok okun arasındaki açı (radyan); yardim: düz vuruş nişangâha kaç derece yakınsa boss'a döner; okPay: okun boss'a değme payı; okHiz: birim/sn
+  nisan: { yelpaze: .075, yardim: 3, okPay: .15, okHiz: 26, uzak: 26 },
   // Karanlık hava: hepsi çarpan. ortam: gölgedeki ışık, gunes: ay/güneş, gok ve sis: arka plan, yerSis: yerde gezen sis (0-1)
   hava: { ortam: .48, gunes: .85, gok: .5, sis: .42, yerSis: .3, kenar: .5, doygun: 1.1 }, // doygun: renk canlılığı; bir arena bunları kendi verisindeki hava ile değiştirebilir
   // Son nefes: tek kişilik oyunda canı bitince kaç kez, canının ne kadarıyla kalkar; sure: hasar almadığı saniye; itme: geriye savrulması
@@ -124,7 +142,7 @@ const AYAR = {
   kapi: { can: 120 },
   bot: { sayi: 3 },
   // Menüde önde duranlar; burada yazmayanlar "Taslak" grubuna düşer
-  hazir: { roller: ["savasci", "tank", "suikastci"], bosslar: ["kralice"] },
+  hazir: { roller: ["savasci", "tank", "suikastci", "nisanci", "buyucu", "sifaci", "cagirici", "kesis", "simyaci", "ozan"], bosslar: ["kralice"] },
   // Bitiş ekranı savaş bittikten kaç saniye sonra gelir (gerçek zaman)
   bitis: { zafer: 3.2, yenilgi: 1.8 },
 };

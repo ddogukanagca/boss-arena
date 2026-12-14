@@ -83,3 +83,4 @@ body[data-durum=menu].giris #giris{opacity:1;visibility:visible}body[data-durum=
 body.bossum #y_kanat{display:block}body.bossum #takim .ben{width:150px;font-size:13px}
 .odada #acik div,.odada #bossAcik,.odada #mZor p{display:none}.odada #menu{gap:clamp(8px,2vh,20px)}#mOda{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}#mOda p{grid-column:1/-1}#mOda div{flex-direction:column;gap:7px;margin:0 8px}#odaKod{font-size:clamp(64px,10vh,84px)}
 .odada #mRol.bossta #acik div{display:grid}#mRol.bossta #acik kbd{justify-self:start}
+.yet.cek{box-shadow:inset 0 0 0 3px #58f0cc;opacity:1}.yet.cek small{opacity:1!important}

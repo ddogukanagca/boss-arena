@@ -80,7 +80,7 @@ def gruplu(fn, nokta):      # bir efektin bütün parçaları aynı grupta kals�
 R.isin = isin
 for ad, n in (("muhur",1),("carpma",1),("kivilcim",1),("yerdalga",0),("toz",0),("isin",0),("buzdiken",1)): setattr(R, ad, gruplu(getattr(R, ad), n))
 B_ = yukle("bosslar"); B_.isin = R.isin
-for ad in ("uc_rol", "ek_roller", "ek_bosslar"):
+for ad in ("uc_rol", "ek_roller", "ek_bosslar", "menzilli", "alti_rol"):
     if os.path.exists(os.path.join(K, ad+".py")):
         try: yukle(ad)
         except Exception as e: import traceback; traceback.print_exc(); print("EK HATA", ad, e)
@@ -141,6 +141,12 @@ def vucut(I):
     o = I.o; e = lambda s: I.K+V(-.20*s**1.6,0,-1.0*s)*o
     L = [(I.B,.17), (C.lerp(I.K,I.G,.78),.20), (C.lerp(I.K,I.G,.15),.18), (e(.35),.21), (e(.66),.27), (e(.92),.30), (I.g(-.18,-.34,-.40),.20), (I.g(-.18,.34,-.40),.20)]
     return [[*(round(float(x),2) for x in p), round(r*o,2)] for p, r in L]
+def gozler(c, an, f, I, KU, P, o, dx):
+    """boss'un kanat gözleri: her karede [x, y, z, yarıçap]. Yüklenmiş ok buraya gelirse çok vurur"""
+    G = Geo(); G.kirp = KIRP[0]; c["ciz"](G, I, an, f, KU); cevir(G, P, o); S = []
+    for a, b in getattr(G, "goz", []):
+        ix = sorted({i for fc in G.f[a:b] for i in fc}); p = np.array([G.v[i] for i in ix]); m = p.mean(0); r = float(np.linalg.norm(p-m, axis=1).max()); S.append([round(float(m[0]-dx),2), round(float(m[1]),2), round(float(m[2]),2), round(r*.8,2)])
+    return S
 def silah(c, H, n, spec, cm):
     """silahın çeyrek karelerdeki yeri: [x1,y1,z1,x2,y2,z2, ...] (oyun vuruşu buradan hesaplar)"""
     C_ = []
@@ -181,6 +187,7 @@ def aktar(tip, c):
         A[an] = dict(fps=fps.get(an,12), n=n, kok=[round(float(x),3) for x in cm], yapi=yapi, kr=kr)
         if an in c.get("zaman", {}): A[an]["zaman"] = [round(float(x),4) for x in c["zaman"][an]]      # kareler eşit aralıklı değil: her karenin saniyesi
         if tip == "boss" and c.get("vucut"): A[an]["vucut"] = [vucut(c["sk"](H(f))) for f in range(n)]
+        if c.get("kirp"): A[an]["goz"] = [gozler(c, an if an not in ("kacis","darbe") else "idle", f, c["sk"](H(f)), {k: v[f] for k, v in KU.items()}, H(f), o, cm[f] if f <= son else kx[f]) for f in range(n)]
         for i, kirp in enumerate(KIRP if c.get("kirp") else ()):                             # yalnız gözler: her kırpma adımı ayrı hareket (attack_g2 gibi)
             gy, gk, onk = [], [], None; gonc = [-1, None]
             for f in range(n):

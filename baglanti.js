@@ -1,7 +1,7 @@
 // Oda sunucusuyla konuşur: bağlanır, kopunca yeniden dener, gelen durumu tahmin.js'e verir. Ekranı bilmez; olanları `dinle` ile haber verir.
 const Baglanti = (() => {
   const dinle = { oda() { }, basla() { }, bitti() { }, hata() { }, durum() { }, koptu() { } }, SAKLA = "boss-arena-oda"; // durum: "bos" | "baglaniyor" | "uyaniyor" | "acik" | "yeniden"
-  let s = null, kimlik = null, hal = "bos", T = null, benNo = 0, bekleyen = null, zincir = Promise.resolve(), gonder = [], rtt = 100, istek = null, deneme = 0, kapat = false, sonGelen = 0, geldiler = [];
+  let sonK = null, s = null, kimlik = null, hal = "bos", T = null, benNo = 0, bekleyen = null, zincir = Promise.resolve(), gonder = [], rtt = 100, istek = null, deneme = 0, kapat = false, sonGelen = 0, geldiler = [];
   const yapay = +new URLSearchParams(location.search).get("gec") || 0; // yalnız deneme: ?gec=80 her iki yöne bu kadar milisaniye ekler
   let sirada = 0; const gecir = (f) => { if (!yapay) return f(); const z = performance.now(); sirada = Math.max(sirada + .01, z + yapay * (1 + Math.random() * .25)); setTimeout(f, sirada - z); }, // sıra bozulmaz, gerçek hat gibi
     halYaz = (h, ek) => { hal = h; dinle.durum(h, ek); };
@@ -21,6 +21,7 @@ const Baglanti = (() => {
   function yazi(m) {
     if (m.t === "pong") { rtt = rtt * .7 + (performance.now() - m.z) * .3; return; }
     if (m.t === "girdin") { const ad = kimlik?.ad || istek?.ad || ""; const geri = !!kimlik; kimlik = { kod: m.kod, jeton: m.jeton, ad }; benNo = m.no; sakla(); halYaz("acik"); if (m.savas) yolla({ t: "devam" }); else if (geri) T = null; return; }
+    if (m.t === "h") { T?.haber(m.i, m.a, m.k); return; }
     if (m.t === "oda") return dinle.oda(m); if (m.t === "basla") { if (m.devam && T) { T.hazir = false; return; } T = null; geldiler = []; return dinle.basla(m); } // kopup dönünce savaş yeniden kurulmaz
     if (m.t === "bitti") return dinle.bitti(m.ozet); if (m.t === "atildi") return birak("Oda sahibi seni odadan çıkardı."); if (m.t === "hata") { if (m.son || m.yok || !kimlik) return birak(m.m); dinle.hata(m.m); }
   }
@@ -28,8 +29,8 @@ const Baglanti = (() => {
   function savas(d, no) { T = Tahmin.kur(d, no); geldiler = []; gonder = []; }
   // Sekme uyuduysa biriken eski olaylar üst üste patlamasın diye yalnız sonuncular gösterilir.
   // Her karede: gelen durumları uygular. once: uygulamadan hemen önce çağrılır (ekran eski yerleri saklar). Dönen: gösterilecek olaylar
-  function uygula(once) { if (!T || !geldiler.length) return []; const L = geldiler; geldiler = []; once(); if (L.length > 1) L.at(-1).o = L.slice(L.length > 5 ? -2 : 0).flatMap((p) => p.o); return T.geldi(L.at(-1), benNo, Math.min(40, Math.ceil(rtt / 16.7) + 4)); }
-  function ilerle(k) { const r = T.ilerle(k); gonder.push(r.komut); if (gonder.length >= 3) { yolla({ t: "k", a: T.adim - gonder.length + 1, k: gonder }); gonder = []; } return r.olay; }
+  function uygula(once) { if (!T) return []; if (!geldiler.length) { if (!T.bayat()) return []; once(); return T.tazele(); } const L = geldiler; geldiler = []; once(); if (L.length > 1) L.at(-1).o = L.slice(L.length > 5 ? -2 : 0).flatMap((p) => p.o); return T.geldi(L.at(-1), benNo, Math.min(40, Math.ceil(rtt / 16.7) + 4)); }
+  function ilerle(k) { const r = T.ilerle(k); gonder.push(r.komut); const acele = Paket.degisti(sonK, r.komut); if (gonder.length >= 3 || acele) { sonK = r.komut; yolla({ t: "k", a: T.adim - gonder.length + 1, k: gonder }); gonder = []; } return r.olay; }
   setInterval(() => { if (hal === "acik") yolla({ t: "ping", z: performance.now() }); }, 2000);
   const basla = (i) => { if (s) { const w = s; s = null; w.close(); } kapat = false; deneme = 0; kimlik = null; istek = i; T = null; halYaz("baglaniyor"); baglan(); };
   return {

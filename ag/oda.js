@@ -29,14 +29,15 @@ function ac(kod, yolla) {
     const roller = L.map((y) => y.rol), ar = B[o.boss].arena, kat = H.haritaKat(A, B["arena_" + ar], roller.length), anahtar = ar + "@" + kat; D.arenaTanit(anahtar, H.arenaBuyut(B["arena_" + ar], kat));
     const kur = { roller, insan: insan.length, boss: o.boss, zorluk: o.zorluk, tohum: Math.floor(Math.random() * 2 ** 32), iceride: iceride || !!bk, bossOyuncu: !!bk };
     o.savas = { d: D.kur({ ...kur, arena: anahtar }), adim: 0, bossNo: bk?.no ?? null, kim: insan.map((y) => y.kisi), ozet: O.bos(roller.length), olay: [], kur, adlar: insan.map((y) => kisi(y.kisi).ad), bitti: 0, komut: [] }; o.durum = "savas";
-    for (const k of o.kisiler) { k.kuyruk.clear(); k.gec = k.sonK = P.BOS; k.son = null; k.pay = null; k.sesZ = zaman || .01; const v = oyuncusu(k); if (v) v.bot = !k.bagli; } for (const k of o.kisiler) if (k.bagli) yolla(k, baslaMesaji(k)); duyur(); return null;
+    for (const k of o.kisiler) { k.kuyruk.clear(); k.gec = k.sonK = P.BOS; k.son = null; k.pay = null; k.iletilen = null; k.sesZ = zaman || .01; const v = oyuncusu(k); if (v) v.bot = !k.bagli; } for (const k of o.kisiler) if (k.bagli) yolla(k, baslaMesaji(k)); duyur(); return null;
   }
   const baslaMesaji = (k) => ({ t: "basla", ...o.savas.kur, ar: B[o.boss].arena, no: k.no === o.savas.bossNo ? -1 : o.savas.kim.indexOf(k.no), adlar: [...o.savas.kim.map((n) => kisi(n)?.ad || "Oyuncu"), ...o.yerler.filter((y) => y.tur === "bot").map(() => "")], bossAd: kisi(o.savas.bossNo)?.ad || "" });
   // Oyuncunun bu adımdaki komutu: zamanında geldiyse o; gelmediyse son bildiği sürer, uzun susarsa durur
   function komut(k) { const S = o.savas, n = S.adim; let c = k.kuyruk.get(n); if (c) { k.kuyruk.delete(n); k.son = n; } else c = k.son !== null && n - k.son > 20 ? P.BOS : P.surdur(k.sonK); c = P.ekle(c, k.gec); k.gec = P.BOS; k.sonK = c; return c; }
   function komutGeldi(k, adim, L, zaman) {
     const S = o.savas; if (!S || !Number.isInteger(adim) || !Array.isArray(L) || L.length > 12) return; k.sesZ = zaman;
-    L.forEach((c, i) => { const n = adim + i, q = P.komutOku(c); if (n <= S.adim) k.gec = P.ekle(k.gec, q); else if (n - S.adim < 90) k.kuyruk.set(n, q); }); const pay = adim + L.length - 1 - S.adim; k.pay = k.pay === null ? pay : Math.min(k.pay, pay);
+    L.forEach((c, i) => { const n = adim + i, q = P.komutOku(c); if (n <= S.adim) k.gec = P.ekle(k.gec, q); else if (n - S.adim < 90) k.kuyruk.set(n, q); if (n > S.adim && Array.isArray(c) && P.degisti(k.iletilen, c)) { const y = P.komutYaz(q), i = k.no === S.bossNo ? -1 : S.kim.indexOf(k.no); k.iletilen = y; for (const x of o.kisiler) if (x !== k && x.bagli) yolla(x, { t: "h", i, a: n, k: y }); } }); // tuş değişince ötekilere hemen haber: saniyede 15'lik durumu beklemezler
+    const pay = adim + L.length - 1 - S.adim; k.pay = k.pay === null ? pay : Math.min(k.pay, pay);
     const v = oyuncusu(k); if (v?.bot) v.bot = false; if (k.no === S.bossNo) S.d.boss.oyuncu = true;
   }
   function adim(zaman) { // saniyede 60 kez

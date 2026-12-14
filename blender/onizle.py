@@ -2,7 +2,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); 
 from cekirdek import *
 from roller import ROLLER, FPS
 from bosslar import BOSSLAR
-import uc_rol, ek_roller, ek_bosslar
+import uc_rol, ek_roller, ek_bosslar, menzilli, alti_rol
 kur(); ids = sys.argv[sys.argv.index("--")+1:]; S = []
 for i in ids:
     c = ROLLER.get(i) or BOSSLAR[i]; b = i in BOSSLAR; W, H = (256,208) if b else (128,128); r = []
